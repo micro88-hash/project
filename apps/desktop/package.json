@@ -1,0 +1,27 @@
+{
+  "name": "@lolaspeak/desktop",
+  "private": true,
+  "main": "dist/electron/main.js",
+  "scripts": {
+    "build": "tsc -p electron/tsconfig.json && electron-builder --win nsis",
+    "build:electron": "tsc -p electron/tsconfig.json",
+    "dev": "pnpm run build:electron && node scripts/dev.mjs",
+    "typecheck": "tsc -p electron/tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.3",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.3.3",
+    "typescript": "^5.9.3"
+  },
+  "build": {
+    "appId": "com.lolaspeak.desktop",
+    "productName": "Lola Speak",
+    "asar": true,
+    "directories": {"output": "release"},
+    "files": ["dist/**/*", "package.json"],
+    "extraResources": [{"from": "../web/dist","to":"web"}],
+    "win": {"target": ["nsis"], "artifactName": "${productName}-Setup-${version}.${ext}"},
+    "nsis": {"oneClick": false, "allowToChangeInstallationDirectory": true}
+  }
+}

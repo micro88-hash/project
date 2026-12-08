@@ -1,0 +1,17 @@
+{
+  "name": "lolaspeak",
+  "private": true,
+  "packageManager": "pnpm@12.4.2",
+  "scripts": {
+    "dev": "pnpm -r --parallel --if-present dev",
+    "dev:web": "pnpm --filter @lolaspeak/web dev",
+    "dev:desktop": "pnpm --filter @lolaspeak/desktop dev",
+    "dev:api": "pnpm --filter @lolaspeak/api start:dev",
+    "build": "pnpm -r --if-present build",
+    "build:web": "pnpm --filter @lolaspeak/web build",
+    "build:desktop": "pnpm --filter @lolaspeak/desktop build",
+    "build:api": "pnpm --filter @lolaspeak/api build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck"
+  }
+}

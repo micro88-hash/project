@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+offline-packages/**
+!offline-packages/**/.gitkeep
+
+# Build output
+dist/
+dist-electron/
+release/
+out/
+build/
+coverage/
+*.tsbuildinfo
+.vite/
+.turbo/
+.cache/
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Runtime storage
+storage/**
+!storage/**/
+!storage/**/.gitkeep
+
+# Editor / OS
+.idea/
+.vs/
+*.swp
+*.suo
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/settings.json
+!.vscode/extensions.json

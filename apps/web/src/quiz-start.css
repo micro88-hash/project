@@ -1,0 +1,134 @@
+.quiz-start-page {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  grid-template-rows: minmax(0, 1fr) 100px;
+  color: #f9fbfc;
+  background: #000;
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+}
+
+.quiz-start-main {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(24px, 4vh, 38px) 20px 20px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #000 0%, #030709 44%, #101e2b 100%);
+  text-align: center;
+}
+
+.quiz-start-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.quiz-start-brand img {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.quiz-start-main h1 {
+  margin: clamp(20px, 3.1vh, 30px) 0 0;
+  font-size: clamp(22px, 3.4vw, 29px);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+
+.quiz-start-main p {
+  margin: clamp(22px, 4vh, 34px) 0 0;
+  color: #8193b1;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.quiz-start-duration {
+  margin-top: 18px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.quiz-start-brain {
+  display: block;
+  width: min(42vh, 310px);
+  height: min(42vh, 310px);
+  flex: 0 0 auto;
+  margin-top: 12px;
+  object-fit: contain;
+}
+
+.quiz-start-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px;
+  background: #000;
+}
+
+.quiz-start-footer-content {
+  display: grid;
+  width: min(408px, 100%);
+  justify-items: center;
+  gap: 8px;
+}
+
+.quiz-start-footer-content p {
+  margin: 0;
+  color: #ffaaaa;
+  font-size: 12px;
+  text-align: center;
+}
+
+.quiz-start-footer button {
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  border-radius: 18px;
+  color: #101600;
+  background: linear-gradient(105deg, #d0ff00, #a9ed00);
+  box-shadow: 0 0 20px rgba(193, 255, 0, .35);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  transition: filter .16s ease, transform .16s ease;
+}
+
+.quiz-start-footer button:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+@media (max-height: 700px) {
+  .quiz-start-page {
+    grid-template-rows: minmax(0, 1fr) 82px;
+  }
+
+  .quiz-start-main {
+    padding-top: 18px;
+  }
+
+  .quiz-start-main h1 {
+    margin-top: 14px;
+  }
+
+  .quiz-start-main p {
+    margin-top: 14px;
+  }
+
+  .quiz-start-brain {
+    width: min(34vh, 230px);
+    height: min(34vh, 230px);
+  }
+
+  .quiz-start-footer button {
+    min-height: 52px;
+  }
+}
