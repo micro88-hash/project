@@ -71,13 +71,6 @@ const courseStories = [
   { slug: "share-an-idea", title: "Share your big idea", category: "Work", level: "Advanced", duration: "10 min", image: "Improve.webp", icon: Sparkles, description: "Present your thoughts clearly in a team meeting.", script: [{ speaker: "Team lead", text: "What would you like to propose for the next launch?" }, { speaker: "Your turn", text: "I’d like to suggest a more focused campaign." }, { speaker: "Team lead", text: "How do you think we should get started?" }, { speaker: "Your turn", text: "We could begin by testing two different approaches." }] },
 ];
 
-const conversationScenarios = [
-  { id: "coffee-chat", title: "Coffee shop small talk", category: "Everyday", partner: "Mia", image: "AISpeakingPractice.webp", prompt: "What do you like to do on a quiet afternoon?", messages: [{ speaker: "partner", text: "Hi! Is this your first time at this coffee shop?" }, { speaker: "you", text: "It is! I’m taking a little break and practicing my English." }, { speaker: "partner", text: "That’s a lovely idea. What do you like to talk about?" }] },
-  { id: "weekend-plans", title: "Talk about weekend plans", category: "Everyday", partner: "Jamie", image: "newCover.webp", prompt: "Do you have anything fun planned for this weekend?", messages: [{ speaker: "partner", text: "The week went by so quickly. Do you have plans for the weekend?" }, { speaker: "you", text: "I might visit a new place in the city." }, { speaker: "partner", text: "That sounds fun. What kind of places do you enjoy exploring?" }] },
-  { id: "travel-chat", title: "Plan a day of travel", category: "Travel", partner: "Alex", image: "Speakget.webp", prompt: "What would you most like to see while you’re here?", messages: [{ speaker: "partner", text: "Welcome! How long are you staying in the city?" }, { speaker: "you", text: "I have a few days and want to see some local places." }, { speaker: "partner", text: "Great. What would you most like to see while you’re here?" }] },
-  { id: "work-update", title: "Share a work update", category: "Work", partner: "Taylor", image: "PersonalAiTutor.webp", prompt: "What’s the most important update for the team?", messages: [{ speaker: "partner", text: "Let’s start with a quick project update. How are things going?" }, { speaker: "you", text: "We finished the first draft and are collecting feedback." }, { speaker: "partner", text: "Nice progress. What’s the most important next step?" }] },
-];
-
 const pronunciationWords = [
   { word: "comfortable", phonetic: "/ˈkʌmftəbəl/", focus: "Syllable stress", group: "Word stress", tip: "Keep the first syllable clear and let the middle sounds flow together naturally." },
   { word: "thought", phonetic: "/θɔːt/", focus: "The TH sound", group: "Difficult sounds", tip: "Place the tip of your tongue gently between your teeth and let the air pass." },
@@ -911,80 +904,6 @@ export function SpeakingFeedbackPage() {
         <div><Link className="feedback-secondary-link" to={`/practice/${story.slug}`}>Review this scene</Link><Link className="dashboard-primary" to="/courses">Choose another story <ArrowRight size={16} aria-hidden="true" /></Link></div>
       </section>
       <p className="progress-data-note">Feedback shown here is sample UI. Audio capture and live pronunciation scoring are not connected.</p>
-    </div>
-  );
-}
-
-export function ConversationPage() {
-  const [activeScenarioId, setActiveScenarioId] = useState(conversationScenarios[0].id);
-  const [reply, setReply] = useState("");
-  const [sentReplies, setSentReplies] = useState<Array<{ scenarioId: string; text: string }>>([]);
-  const activeScenario = conversationScenarios.find((scenario) => scenario.id === activeScenarioId) ?? conversationScenarios[0];
-  const messages = [...activeScenario.messages, ...sentReplies.filter((message) => message.scenarioId === activeScenarioId)];
-
-  const sendReply = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const text = reply.trim();
-    if (!text) return;
-    setSentReplies((current) => [...current, { scenarioId: activeScenarioId, text }]);
-    setReply("");
-  };
-
-  return (
-    <div className="dashboard-page learning-page conversation-page">
-      <header className="dashboard-header learning-page-header">
-        <div><p className="dashboard-eyebrow">AI CONVERSATION PRACTICE</p><h1>Find your words in a real conversation</h1><p className="dashboard-intro">Choose a situation, explore the conversation, and practice replying in your own words.</p></div>
-        <span className="practice-preview-badge"><Sparkles size={15} aria-hidden="true" /> INTERACTIVE UI PREVIEW</span>
-      </header>
-
-      <div className="conversation-layout">
-        <aside className="conversation-scenarios">
-          <div className="conversation-section-heading"><p className="dashboard-card-kicker">PICK A SITUATION</p><h2>Conversation starters</h2></div>
-          <div className="conversation-scenario-list">
-            {conversationScenarios.map((scenario) => (
-              <button type="button" key={scenario.id} className={`conversation-scenario${activeScenarioId === scenario.id ? " is-active" : ""}`} aria-pressed={activeScenarioId === scenario.id} onClick={() => setActiveScenarioId(scenario.id)}>
-                <img src={`/assets/lolaspeak/${scenario.image}`} alt="" />
-                <span><small>{scenario.category}</small><strong>{scenario.title}</strong></span>
-                <ChevronRight size={16} aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-          <div className="conversation-scenario-note"><Target size={16} aria-hidden="true" /><p>Pick a familiar moment to make speaking practice feel easier.</p></div>
-        </aside>
-
-        <section className="conversation-room">
-          <header className="conversation-room-header">
-            <span className="conversation-partner-avatar">{activeScenario.partner.slice(0, 1)}</span>
-            <span><strong>{activeScenario.partner}</strong><small>{activeScenario.title} <span>·</span> Sample conversation</small></span>
-            <span className="conversation-online-dot" aria-label="Preview available" />
-          </header>
-          <div className="conversation-transcript" aria-live="polite">
-            <div className="conversation-date-divider"><span>CONVERSATION PREVIEW</span></div>
-            {messages.map((message, index) => (
-              <div className={`conversation-message${"scenarioId" in message || message.speaker === "you" ? " is-yours" : ""}`} key={`${index}-${message.text}`}>
-                {"scenarioId" in message || message.speaker === "you" ? null : <span className="conversation-message-avatar">{activeScenario.partner.slice(0, 1)}</span>}
-                <div><small>{"scenarioId" in message || message.speaker === "you" ? "You" : activeScenario.partner}</small><p>{message.text}</p></div>
-              </div>
-            ))}
-            <p className="conversation-local-label">Messages are added to this screen only; AI replies aren’t connected in this preview.</p>
-          </div>
-          <div className="conversation-composer-wrap">
-            <div className="conversation-suggestion-row"><span>Try a reply</span><button type="button" onClick={() => setReply(activeScenario.prompt)}>{activeScenario.prompt}</button></div>
-            <form className="conversation-composer" onSubmit={sendReply}>
-              <input aria-label="Your conversation reply" value={reply} onChange={(event) => setReply(event.target.value)} placeholder="Write what you would say…" />
-              <button type="submit" aria-label="Add reply" disabled={!reply.trim()}><Send size={17} aria-hidden="true" /></button>
-            </form>
-            <p className="conversation-composer-hint"><Mic2 size={13} aria-hidden="true" /> Practice writing your response. Voice mode is not connected yet.</p>
-          </div>
-        </section>
-
-        <aside className="conversation-coach">
-          <div className="conversation-coach-title"><span><Sparkles size={17} aria-hidden="true" /></span><div><h2>Conversation coach</h2><p>Gentle ideas to keep it going</p></div></div>
-          <div className="conversation-coach-card"><p className="dashboard-card-kicker">A SIMPLE FORMULA</p><strong>Answer + one detail</strong><p>Reply to the question, then add a small detail to give the other person something to ask about.</p></div>
-          <div className="conversation-coach-examples"><p>USEFUL STARTERS</p><span>“I usually…”</span><span>“One thing I enjoy is…”</span><span>“What about you?”</span></div>
-          <div className="conversation-preview-note"><CheckCircle2 size={16} aria-hidden="true" /><span>This preview keeps your replies local to the page.</span></div>
-        </aside>
-      </div>
     </div>
   );
 }

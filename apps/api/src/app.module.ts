@@ -13,7 +13,7 @@ import { HealthModule } from "./modules/health/health.module";
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true, envFilePath: [".env", "../.env"], load: [configuration] }),
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: [".env", "../../.env"], load: [configuration] }),
     MongooseModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

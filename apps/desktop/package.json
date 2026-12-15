@@ -1,9 +1,12 @@
 {
   "name": "@lolaspeak/desktop",
+  "version": "0.1.0",
   "private": true,
   "main": "dist/electron/main.js",
   "scripts": {
-    "build": "tsc -p electron/tsconfig.json && electron-builder --win nsis",
+    "build": "tsc -p electron/tsconfig.json && electron-builder",
+    "build:win": "tsc -p electron/tsconfig.json && electron-builder --win nsis",
+    "build:linux": "tsc -p electron/tsconfig.json && electron-builder --linux AppImage deb",
     "build:electron": "tsc -p electron/tsconfig.json",
     "dev": "pnpm run build:electron && node scripts/dev.mjs",
     "typecheck": "tsc -p electron/tsconfig.json --noEmit"
@@ -18,10 +21,43 @@
     "appId": "com.lolaspeak.desktop",
     "productName": "Lola Speak",
     "asar": true,
-    "directories": {"output": "release"},
-    "files": ["dist/**/*", "package.json"],
-    "extraResources": [{"from": "../web/dist","to":"web"}],
-    "win": {"target": ["nsis"], "artifactName": "${productName}-Setup-${version}.${ext}"},
-    "nsis": {"oneClick": false, "allowToChangeInstallationDirectory": true}
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../web/dist",
+        "to": "web"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education",
+      "maintainer": "Lola Speak",
+      "synopsis": "English-learning desktop app",
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    }
+  },
+  "description": "Lola Speak desktop application",
+  "author": {
+    "name": "Lola Speak",
+    "email": "support@lolaspeak.local"
   }
 }

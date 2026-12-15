@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { Award, BarChart3, Bell, BookOpen, Flame, GraduationCap, Headphones, LogOut, MessageCircle, Mic2, Settings, TrendingUp, Video, Volume2 } from "lucide-react";
-import { AchievementsPage, ChallengePage, ConversationPage, CoursesPage, Dashboard, GrammarLessonPage, GrammarPage, LearningPlanPage, ListeningPage, NotificationsPage, PronunciationPage, ProgressPage, SettingsPage, SpeakingFeedbackPage, SpeakingPracticePage, VideoLessonPage, VideoLessonsPage, VocabularyPage, VocabularyReviewPage } from "./pages";
+import { AiSpeakingPage } from "./AiSpeakingPage";
+import { AchievementsPage, ChallengePage, CoursesPage, Dashboard, GrammarLessonPage, GrammarPage, LearningPlanPage, ListeningPage, NotificationsPage, PronunciationPage, ProgressPage, SettingsPage, SpeakingFeedbackPage, SpeakingPracticePage, VideoLessonPage, VideoLessonsPage, VocabularyPage, VocabularyReviewPage } from "./pages";
 import { ForgotPassword, Login, Register } from "./AuthPages";
 import LandingPage from "./LandingPage";
 import { getApiErrorMessage, getCurrentUser, logoutAccount, type AuthUser } from "./auth-api";
@@ -207,7 +208,7 @@ function Shell() {
           <Route path="/courses" element={<CoursesPage />} />
           <Route path="/practice/:storyId/feedback" element={<SpeakingFeedbackPage />} />
           <Route path="/practice/:storyId" element={<SpeakingPracticePage />} />
-          <Route path="/conversation" element={<ConversationPage />} />
+          <Route path="/conversation" element={<AiSpeakingPage />} />
           <Route path="/video-lessons/:episodeId" element={<VideoLessonPage />} />
           <Route path="/video-lessons" element={<VideoLessonsPage />} />
           <Route path="/listening" element={<ListeningPage />} />
