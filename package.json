@@ -11,6 +11,8 @@
     "build:web": "pnpm --filter @lolaspeak/web build",
     "build:desktop": "pnpm --filter @lolaspeak/desktop build",
     "build:api": "pnpm --filter @lolaspeak/api build",
+    "build:engine": "pnpm --filter @lolaspeak/engine build:native",
+    "sync:engine": "pnpm --filter @lolaspeak/engine sync",
     "lint": "pnpm -r --if-present lint",
     "typecheck": "pnpm -r --if-present typecheck"
   }

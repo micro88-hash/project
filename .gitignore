@@ -47,3 +47,8 @@ desktop.ini
 !.vscode/tasks.json
 !.vscode/settings.json
 !.vscode/extensions.json
+
+# Conversation engine: portable Windows toolchain, ONNX Runtime downloads, native builds
+.toolchain/
+packages/lola-engine/third_party/
+packages/lola-engine/bin/

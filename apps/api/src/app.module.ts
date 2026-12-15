@@ -10,6 +10,7 @@ import { EpisodesModule } from "./modules/episodes/episodes.module";
 import { ProgressModule } from "./modules/progress/progress.module";
 import { PronunciationModule } from "./modules/pronunciation/pronunciation.module";
 import { HealthModule } from "./modules/health/health.module";
+import { AiChatModule } from "./modules/ai-chat/ai-chat.module";
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { HealthModule } from "./modules/health/health.module";
     ProgressModule,
     PronunciationModule,
     HealthModule,
+    AiChatModule,
   ],
 })
 export class AppModule {}

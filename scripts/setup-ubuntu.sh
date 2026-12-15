@@ -13,6 +13,9 @@ codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
 sudo apt-get update
 sudo apt-get install -y ca-certificates curl gnupg
 
+# C++ toolchain for the conversation engine (packages/lola-engine).
+sudo apt-get install -y build-essential cmake ninja-build
+
 # Electron runtime libraries (GTK, NSS, audio, GPU buffer management, X11/Wayland).
 sudo apt-get install -y libgtk-3-0 libnss3 libgbm1 libxss1 libxtst6 libnotify4 \
   libsecret-1-0 libdrm2 libxkbfile1 xdg-utils fonts-noto-color-emoji
@@ -41,6 +44,9 @@ fi
 cd "$project_root"
 [ -f .env ] || cp .env.example .env
 pnpm install --frozen-lockfile
+
+# Builds the AI chat engine and downloads ONNX Runtime for Linux.
+pnpm build:engine
 
 echo
 echo "Setup complete. Start everything with: ./scripts/start-local.sh"

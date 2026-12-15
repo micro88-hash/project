@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { Award, BarChart3, Bell, BookOpen, Flame, GraduationCap, Headphones, LogOut, MessageCircle, Mic2, Settings, TrendingUp, Video, Volume2 } from "lucide-react";
+import { AiChatPage } from "./AiChatPage";
 import { AiSpeakingPage } from "./AiSpeakingPage";
 import { AchievementsPage, ChallengePage, CoursesPage, Dashboard, GrammarLessonPage, GrammarPage, LearningPlanPage, ListeningPage, NotificationsPage, PronunciationPage, ProgressPage, SettingsPage, SpeakingFeedbackPage, SpeakingPracticePage, VideoLessonPage, VideoLessonsPage, VocabularyPage, VocabularyReviewPage } from "./pages";
 import { ForgotPassword, Login, Register } from "./AuthPages";
@@ -209,6 +210,7 @@ function Shell() {
           <Route path="/practice/:storyId/feedback" element={<SpeakingFeedbackPage />} />
           <Route path="/practice/:storyId" element={<SpeakingPracticePage />} />
           <Route path="/conversation" element={<AiSpeakingPage />} />
+          <Route path="/conversation/chat/:conversationId" element={<AiChatPage />} />
           <Route path="/video-lessons/:episodeId" element={<VideoLessonPage />} />
           <Route path="/video-lessons" element={<VideoLessonsPage />} />
           <Route path="/listening" element={<ListeningPage />} />
@@ -220,12 +222,15 @@ function Shell() {
           <Route path="/settings" element={<SettingsPage name={currentUser?.onboarding.preferredName || currentUser?.name || "Learner"} email={currentUser?.email} />} />
         </Routes>
       </main>
-      <div className="app-signout-wrap">
-        {logoutError && <p role="alert" className="app-logout-error">{logoutError}</p>}
-        <button aria-label="Sign out" disabled={loggingOut} onClick={signOut} className="app-signout">
-          <LogOut size={16} aria-hidden="true" /> {loggingOut ? "Signing out..." : "Sign out"}
-        </button>
-      </div>
+      {/* The chat screen keeps the bottom-right corner for its send button. */}
+      {!location.pathname.startsWith("/conversation/chat/") && (
+        <div className="app-signout-wrap">
+          {logoutError && <p role="alert" className="app-logout-error">{logoutError}</p>}
+          <button aria-label="Sign out" disabled={loggingOut} onClick={signOut} className="app-signout">
+            <LogOut size={16} aria-hidden="true" /> {loggingOut ? "Signing out..." : "Sign out"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

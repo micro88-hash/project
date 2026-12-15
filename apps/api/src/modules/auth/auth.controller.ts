@@ -4,13 +4,14 @@ import { ApiTags } from "@nestjs/swagger";
 import type { ServerResponse } from "node:http";
 import { AuthService } from "./auth.service";
 import { CompleteOnboardingDto, LoginDto, RegisterDto, SaveOnboardingProgressDto } from "./dto/auth.dto";
-
-const SESSION_COOKIE = "lola_session";
+import { readSessionToken, SESSION_COOKIE } from "./session-cookie";
 
 @ApiTags("auth")
 @Controller("auth")
 export class AuthController {
   private readonly sessionCookiePath: string;
+  /** Older builds scoped the cookie to /auth only; it is expired whenever the cookie is set. */
+  private readonly legacyCookiePath: string;
   private readonly secureCookie: boolean;
 
   constructor(
@@ -18,7 +19,9 @@ export class AuthController {
     config: ConfigService,
   ) {
     const apiPrefix = (config.get<string>("api.prefix") || "api/v1").replace(/^\/|\/$/g, "");
-    this.sessionCookiePath = `/${apiPrefix}/auth`;
+    // The whole API reads the session (auth, AI chat, ...).
+    this.sessionCookiePath = `/${apiPrefix}`;
+    this.legacyCookiePath = `/${apiPrefix}/auth`;
     this.secureCookie = config.get<string>("nodeEnv") === "production";
   }
 
@@ -41,14 +44,20 @@ export class AuthController {
     @Headers("cookie") cookieHeader: string | undefined,
     @Res({ passthrough: true }) response: ServerResponse,
   ) {
-    await this.authService.logout(this.readSessionToken(cookieHeader));
-    response.setHeader("Set-Cookie", this.sessionCookie("", 0));
+    await this.authService.logout(readSessionToken(cookieHeader));
+    response.setHeader("Set-Cookie", [this.sessionCookie("", 0), this.sessionCookie("", 0, this.legacyCookiePath)]);
     return { status: "ok" };
   }
 
   @Get("me")
-  async me(@Headers("cookie") cookieHeader: string | undefined) {
-    const user = await this.authService.getCurrentUser(this.readSessionToken(cookieHeader));
+  async me(
+    @Headers("cookie") cookieHeader: string | undefined,
+    @Res({ passthrough: true }) response: ServerResponse,
+  ) {
+    const token = readSessionToken(cookieHeader);
+    const user = await this.authService.getCurrentUser(token);
+    // Re-issue a valid session at the API-wide path (moves cookies set by older builds).
+    if (token) this.setSessionCookie(response, token);
     return { user, requiresOnboarding: user.requiresOnboarding };
   }
 
@@ -57,7 +66,7 @@ export class AuthController {
     @Body() body: CompleteOnboardingDto,
     @Headers("cookie") cookieHeader: string | undefined,
   ) {
-    const result = await this.authService.completeOnboarding(this.readSessionToken(cookieHeader), body);
+    const result = await this.authService.completeOnboarding(readSessionToken(cookieHeader), body);
     return { ...result, requiresOnboarding: result.user.requiresOnboarding };
   }
 
@@ -66,22 +75,16 @@ export class AuthController {
     @Body() body: SaveOnboardingProgressDto,
     @Headers("cookie") cookieHeader: string | undefined,
   ) {
-    const user = await this.authService.saveOnboardingProgress(this.readSessionToken(cookieHeader), body);
+    const user = await this.authService.saveOnboardingProgress(readSessionToken(cookieHeader), body);
     return { user };
   }
 
   private setSessionCookie(response: ServerResponse, token: string) {
-    response.setHeader("Set-Cookie", this.sessionCookie(token, 60 * 60 * 24 * 7));
+    response.setHeader("Set-Cookie", [this.sessionCookie(token, 60 * 60 * 24 * 7), this.sessionCookie("", 0, this.legacyCookiePath)]);
   }
 
-  private sessionCookie(token: string, maxAge: number) {
+  private sessionCookie(token: string, maxAge: number, path = this.sessionCookiePath) {
     const secure = this.secureCookie ? "; Secure" : "";
-    return `${SESSION_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=${this.sessionCookiePath}; Max-Age=${maxAge}${secure}`;
-  }
-
-  private readSessionToken(cookieHeader?: string) {
-    const cookie = cookieHeader?.split(";").map((part) => part.trim())
-      .find((part) => part.startsWith(`${SESSION_COOKIE}=`));
-    return cookie?.slice(SESSION_COOKIE.length + 1);
+    return `${SESSION_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=${path}; Max-Age=${maxAge}${secure}`;
   }
 }

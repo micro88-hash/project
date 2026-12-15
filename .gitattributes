@@ -3,3 +3,5 @@
 *.webp binary
 *.png binary
 *.ico binary
+*.onnx binary
+*.lse binary

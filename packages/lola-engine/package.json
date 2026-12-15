@@ -1,0 +1,13 @@
+{
+  "name": "@lolaspeak/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline conversation engine (C++), content and models, shared with the Android app",
+  "type": "module",
+  "scripts": {
+    "build:native": "node scripts/build.mjs",
+    "build:native:no-onnx": "node scripts/build.mjs --no-onnx",
+    "fetch:onnxruntime": "node scripts/fetch-onnxruntime.mjs",
+    "sync": "node scripts/sync-from-android.mjs"
+  }
+}

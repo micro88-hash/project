@@ -395,3 +395,91 @@
     transition: none;
   }
 }
+
+/* Resume the open conversation */
+.ai-continue {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  margin-top: 22px;
+  padding: 14px 18px;
+  border: 1px solid rgba(200, 255, 35, .3);
+  border-radius: 20px;
+  color: #eef3f5;
+  background: linear-gradient(160deg, rgba(110, 140, 20, .18), rgba(20, 30, 37, .8));
+  text-align: left;
+  cursor: pointer;
+}
+
+.ai-continue:hover {
+  border-color: rgba(200, 255, 35, .55);
+}
+
+.ai-continue:focus-visible {
+  outline: 2px solid var(--app-lime);
+  outline-offset: 3px;
+}
+
+.ai-continue-icon {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.ai-continue-copy {
+  display: grid;
+  flex: 1;
+}
+
+.ai-continue-copy small {
+  color: var(--app-lime);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ai-continue-copy strong {
+  font-size: 16px;
+}
+
+.ai-continue-meta {
+  color: var(--app-muted);
+  font-size: 13px;
+}
+
+.ai-scenario-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+.ai-scenario-card > strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.ai-topic-tile {
+  position: relative;
+}
+
+.ai-topic-favorite {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: #ffd84a;
+  fill: currentColor;
+}
+
+.ai-start:disabled {
+  filter: grayscale(.6);
+  opacity: .7;
+  cursor: default;
+  transform: none;
+}
