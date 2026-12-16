@@ -6,7 +6,8 @@
     "start": "node dist/main",
     "start:dev": "node scripts/dev.mjs",
     "lint": "eslint \"src/**/*.ts\" --max-warnings=0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "seed:chat-content": "tsc --project tsconfig.json && node dist/modules/ai-chat/content-seed.cli.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.9",

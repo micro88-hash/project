@@ -34,6 +34,14 @@ for (const { from, to, skip = [] } of copies) {
   console.log(`synced ${from} -> ${to}`);
 }
 
+// The question generator and its subtopics: tools/extra_content.py builds the extra seed content
+// from the same frames.
+for (const name of ["qbulk.py", "qbulk_specs.py"]) {
+  mkdirSync(join(packageDir, "tools", "vendor"), { recursive: true });
+  cpSync(join(source, "tools", name), join(packageDir, "tools", "vendor", name));
+  console.log(`synced tools/${name} -> tools/vendor/${name}`);
+}
+
 // Desktop patches. Each anchor must match exactly once, so a changed upstream file fails loudly
 // instead of being patched in the wrong place.
 const patches = [

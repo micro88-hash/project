@@ -8,6 +8,7 @@
     "build:native": "node scripts/build.mjs",
     "build:native:no-onnx": "node scripts/build.mjs --no-onnx",
     "fetch:onnxruntime": "node scripts/fetch-onnxruntime.mjs",
-    "sync": "node scripts/sync-from-android.mjs"
+    "sync": "node scripts/sync-from-android.mjs",
+    "generate:extra": "python3 tools/extra_content.py || python tools/extra_content.py"
   }
 }

@@ -4,6 +4,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
+import { ChatContentService } from "./content.service";
 import type { EngineInfo, LearnerContext, SessionParams, SessionState, TurnResult } from "./engine.types";
 
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -11,7 +12,7 @@ const LOAD_TIMEOUT_MS = 120_000;
 
 type Pending = { resolve: (line: string) => void; reject: (error: Error) => void; timer: NodeJS.Timeout };
 
-export type EnginePaths = { engineDir: string; binary: string; contentDir: string; modelsDir: string; cacheDir: string };
+export type EnginePaths = { engineDir: string; binary: string; modelsDir: string; cacheDir: string };
 
 /**
  * Runs the C++ conversation engine (packages/lola-engine) as a child process and talks to it
@@ -27,13 +28,12 @@ export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
   private stderrTail = "";
   readonly paths: EnginePaths;
 
-  constructor(config: ConfigService) {
+  constructor(config: ConfigService, private readonly content: ChatContentService) {
     const engineDir = resolve(config.get<string>("engine.dir") ?? "../../packages/lola-engine");
     const exe = process.platform === "win32" ? "lola_engine.exe" : "lola_engine";
     this.paths = {
       engineDir,
       binary: resolve(config.get<string>("engine.binary") || join(engineDir, "bin", `${process.platform}-${process.arch}`, exe)),
-      contentDir: join(engineDir, "content"),
       modelsDir: join(engineDir, "models"),
       cacheDir: resolve(config.get<string>("storageRoot") ?? "../../storage", "engine-cache"),
     };
@@ -77,7 +77,10 @@ export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   private async launch(): Promise<EngineInfo> {
-    const { binary, contentDir, modelsDir, cacheDir } = this.paths;
+    const { binary, modelsDir, cacheDir } = this.paths;
+    // The content folder is written from MongoDB when the module starts.
+    await this.content.ready();
+    const contentDir = this.content.contentDir;
     if (!existsSync(binary)) {
       throw new ServiceUnavailableException(`AI chat engine is not built (${binary}). Run: pnpm build:engine`);
     }

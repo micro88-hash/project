@@ -52,3 +52,4 @@ desktop.ini
 .toolchain/
 packages/lola-engine/third_party/
 packages/lola-engine/bin/
+__pycache__/
