@@ -25,4 +25,4 @@ The pnpm store is transferred separately and is not replaced by `node_modules`.
 - pnpm checks the lock file once with the npm registry. On a PC that never did this, an offline install can stop with
   `ERR_PNPM_NO_OFFLINE_META`; then copy pnpm's cache too: `%LOCALAPPDATA%\pnpm-cache`.
 - A complete installation on a disconnected PC was not tested.
-- The API (`apps/api`) also needs the MongoDB installer.
+- Accounts and saved progress (`apps/api`) also need the MongoDB installer; without it use `.\scripts\start-local.ps1 -WebOnly`.

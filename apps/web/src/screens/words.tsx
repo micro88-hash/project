@@ -7,7 +7,7 @@ import { language, t } from '../i18n.ts';
 import { ReportButton } from '../report.tsx';
 import { updateSettings, useSettings } from '../settings.ts';
 import { Tour } from '../tour.tsx';
-import { Confirm, Icon, Loading, Page, Pic, ProfileLink, SayButton, Section, Segments, Sheet, useLoad, useStopSound } from '../ui.tsx';
+import { Confirm, Icon, Loading, Page, Pic, ProfileLink, Row, SayButton, Section, Segments, Sheet, useLoad, useStopSound } from '../ui.tsx';
 import { News } from './awards.tsx';
 import { PackEditor } from './collections.tsx';
 import { useJourneyItem } from './journey.tsx';
@@ -36,11 +36,11 @@ export function WordsPage() {
           <button id="words-start" className="btn grow" style={{ minHeight: 56 }} onClick={() => navigate('/words/learn')}>{t('personalizing.button.start')}</button>
         </div>
         <Section title={t('words.collections.header')} more={data.userPacks.length > 0 && <span className="row" style={{ gap: 4 }}><Link className="chip" style={{ textDecoration: 'none' }} to="/words/collections">{t('common.all')}<Icon name="ic_chevron_right" size={18} /></Link>{add}</span>}>
-          <div className="scroll"><PackTile to="/words/list/FAVORITES" title={t('screen.favorites.title')} icon={<Icon name="ic_favorites_gradient_24" size={40} />} progress={data.favorites} />
-            {data.userPacks.map((p) => <PackTile key={p.id} to={`/words/list/USER_PACKS/${p.id}`} title={p.title} icon={<span style={{ fontSize: 38 }}>{p.emoji || '📘'}</span>} progress={p.progress} />)}
-            {data.userPacks.length === 0 && <button className="tile new" aria-label={t('words.collections.adding.collection.new.header')} onClick={() => setCreating(true)}><Icon name="ic_plus_gradient_48" size={48} /></button>}</div>
+          <Row className="packs"><PackTile to="/words/list/FAVORITES" title={t('screen.favorites.title')} icon={<Icon name="ic_favorites_gradient_24" size={32} />} progress={data.favorites} />
+            {data.userPacks.map((p) => <PackTile key={p.id} to={`/words/list/USER_PACKS/${p.id}`} title={p.title} icon={p.emoji || '📘'} progress={p.progress} />)}
+            {data.userPacks.length === 0 && <button className="word-pack new" onClick={() => setCreating(true)}><span className="pic"><Icon name="ic_plus_gradient_32" size={32} /></span><b>{t('words.collections.adding.collection.new.header')}</b></button>}</Row>
         </Section>
-        {data.categories.map((c) => <Section key={c.id} title={c.title}><div className="scroll">{c.packs.map((p) => <PackTile key={p.id} to={`/words/list/PACKS/${p.id}`} title={p.title} cover={p.cover} level={p.englishLevel} progress={p.progress} />)}</div></Section>)}
+        {data.categories.map((c) => <Section key={c.id} title={c.title}><Row className="packs">{c.packs.map((p) => <PackTile key={p.id} to={`/words/list/PACKS/${p.id}`} title={p.title} cover={p.cover} level={p.englishLevel} progress={p.progress} />)}</Row></Section>)}
         <Tour id="words" hints={[{ at: '#words-start', text: t('words.tooltip.first.entrance') }]} />
         <Tour id="words-progress" when={data.inProgress > 0} hints={[{ at: '#IN_PROGRESS', text: t('words.tooltip.in.progress.see.what.to.learn') }, { at: '#words-count', text: t('words.tooltip.in.progress.more.words') }]} />
         <Tour id="words-learned" when={data.completed > 0} hints={[{ at: '#COMPLETED', text: t('words.tooltip.learned.check') }]} />
@@ -58,10 +58,10 @@ export function WordsCount({ now, onClose }: { now: number; onClose: () => void 
   return <Sheet title={t('web.word_goal')} onClose={onClose}><div className="list" role="radiogroup" aria-label={t('web.word_goal')}>{choices.map((n) => <button key={n} role="radio" aria-checked={n === now} className="item" onClick={async () => { await backend.words.saveDailyWordsCount(n); onClose(); }}><span className="grow strong">{t('common.plural.words', n)}</span>{n === now && <Icon name="ic_green_tick_in_circle_24" />}</button>)}</div></Sheet>;
 }
 function PackTile({ to, title, cover, icon, level, progress: p }: { to: string; title: string; cover?: string | null; icon?: React.ReactNode; level?: string | null; progress: WordsPack['progress'] }) {
-  const done = p.total > 0 && p.completed >= p.total;
+  const done = p.total > 0 && p.completed >= p.total, percent = (n: number) => `${p.total ? n / p.total * 100 : 0}%`;
   return (
-    <Link className="tile" to={to}>{icon ? <div className="pic">{icon}</div> : <Pic src={cover} icon="ic_nav_words" />}{level && <span className="level">{level}</span>}
-      <div className="cap">{title}<div className="row" style={{ marginTop: 8, gap: 8 }}><span className="bar two grow"><i style={{ width: `${p.total ? (p.completed + p.inProgress) / p.total * 100 : 0}%`, background: 'var(--yellow)' }} /><i style={{ width: `${p.total ? p.completed / p.total * 100 : 0}%`, background: 'var(--green)' }} /></span><span className="muted small">{done ? p.total : `${p.completed}/${p.total}`}</span></div></div></Link>);
+    <Link className="word-pack" to={to}>{icon ? <span className="pic">{icon}</span> : <Pic src={cover} icon="ic_nav_words" />}<b>{title}</b>
+      <span className="foot">{level && <span className="of-level">{level}</span>}<span className="bar two grow"><i style={{ width: percent(p.completed + p.inProgress), background: 'var(--yellow)' }} /><i style={{ width: percent(p.completed), background: 'var(--green)' }} /></span><span className="muted small">{done ? p.total : `${p.completed}/${p.total}`}</span></span></Link>);
 }
 
 /** How far a word is: a slice for each of the eight right answers. */

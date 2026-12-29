@@ -2,7 +2,8 @@
 
 ## Overview
 
-One React app, two thin shells around it. Nothing leaves the device.
+One React app, two thin shells around it. The PC version is offline. In the web version, only the progress of learners who
+sign in leaves the device: it goes to the server of this project.
 
 ```mermaid
 flowchart LR
@@ -13,6 +14,8 @@ flowchart LR
     UI --> CONTENT[/"/content/ = content-dist<br/>database, models, sounds, pictures"/]
     W1 --> CONTENT
     W2 --> CONTENT
+    DATA <-->|"/api/v1/progress, only web"| API["apps/api<br/>NestJS, port 3001"]
+    API <--> DB[("MongoDB lolaDB<br/>port 3000")]
 ```
 
 | | Web version | PC version |
@@ -20,9 +23,31 @@ flowchart LR
 | Shell | service worker (`sw.js`), installable | Electron (`apps/desktop`) |
 | App and content come from | the web server; "Download for offline use" keeps them in the browser | `resources/web` and `resources/content` of the program, through `lola://app/` |
 | Progress | SQLite file in the browser's private storage (OPFS) | the same, in the program's profile |
+| Account and server | `/api/…` of the site; the web server passes it on | none: progress stays on the PC |
 
 `packages/platform` holds all that differs. Progress moves between browser, PC and Android with *Settings → Save a
 backup*: the database has the same tables as the Android app.
+
+## Account and saved progress
+
+Only in the web version. The app always works on the SQLite database of the device. For a learner who is signed in, `apps/web/src/account.ts`
+sends what changed to the server four seconds later, and asks for news of other devices when the app starts, comes back
+to the front or gets a connection.
+
+- **What is saved:** every row that belongs to the learner (`packages/data/src/backend/sync.ts` lists the 29 tables):
+  Journey, words, collections, favorites, grammar, pronunciation, episodes, chats, tests, awards, streak, level and
+  answers of the first start. Not saved: voice recordings, reported issues and settings of the device.
+- **In MongoDB:** collection `learning_progress`, one document for each row: `userId`, `kind` (the table), `key`, `data`,
+  `revision`, `savedAt`. `data: null` means deleted. `users.progressRevision` counts the savings of a learner.
+- **Two devices:** a device can only save when it knows the newest revision. Otherwise the server answers 409, the device
+  loads first and saves again. New rows of both devices stay. When both changed the same row, finished lessons and higher
+  numbers win; else the device that saves later wins.
+- **Without a connection** the app goes on and catches up later. News that arrive during a practice wait until it is over.
+- **Signing in** on a device that has progress of its own: the learner chooses which one stays. **Signing out** removes the
+  progress from the device; it stays in the account.
+- What the device knows about the server is in a second small database (`account.db`), so a backup holds nothing of the account.
+
+The PC version, and a site without the server, hide the account; "Save Progress" then writes a backup file.
 
 ## Speech and tutor
 
@@ -60,6 +85,8 @@ A new database version does not replace the learner's database: `packages/data/s
   reminder and "bring the window to the front", nothing else.
 - The page can load nothing from outside: every request to the internet is cancelled, other addresses are refused. The
   only second window is the words widget.
+- There is no account and no server. All engines and their models are in the program (`resources/content`, `resources/web`);
+  `tests/desktop-offline.test.mjs` watches over both.
 - The microphone is allowed for the app's own page, the camera never.
 - With the words widget or the reminder on, the program goes on after its window was closed. An icon in the
   notification area opens or ends it.
@@ -79,7 +106,7 @@ small window, which does not stay on top. Browsers on phones do not offer it.
 
 ## Different from Android
 
-Left out, because the Android app hides it offline or because it needs a server: Watch tab, weekly league, sign-in,
+Left out, because the Android app hides it offline or because it needs a server: Watch tab, weekly league,
 subscription and family plan, inbox and help pages, own AI topics, questionnaires, the choice of the app's icon.
 The first start does not ask "How did you hear about us?".
 
@@ -92,12 +119,14 @@ Done in another way:
 - A reported issue is kept on the device. Settings saves all reports as a file.
 - In guided chats and AI Speaking the learner sees the corrections before the sentence is sent.
 
-Only here: choice of the language in the app, backup, download for offline use, number of new words per day, Study Buddy
+Only here: account with username and password on the project's own server (web version), choice of the language in the app, backup, download for offline use, number of new words per day, Study Buddy
 on the Speak tab.
 
-## Former server version (not used by the apps)
+## Server
 
 - The NestJS API (`apps/api`) uses `/api/v1`, Swagger at `/api/v1/docs`, health at `/api/v1/health`. It keeps user
-  profiles, scrypt password hashes, session tokens, onboarding answers and AI chats in MongoDB. Its other modules are placeholders.
+  profiles, scrypt password hashes, session tokens and progress in MongoDB.
+- From the version before 1.0, not used by the apps: onboarding answers and AI chats. The C++ chat engine starts only with
+  the first chat. The other modules are placeholders.
 - `LocalStorageAdapter` stores resources below a configured local root, behind the `StorageAdapter` interface.
 - See [API.md](API.md) and [AI_CHAT.md](AI_CHAT.md).

@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { HashRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { stopPlaying } from '@lolaspeak/speech';
+import { pageChanged, useAccount } from './account.ts';
 import { backend } from './backend.ts';
 import { t } from './i18n.ts';
 import { Icon, Loading, Page, Toasts, useLoad } from './ui.tsx';
@@ -29,9 +30,10 @@ const Pronunciation = from(() => import('./screens/pronunciation.tsx'), 'Pronunc
 const EpisodeInfo = from(courses, 'EpisodeInfoPage'), Episode = from(() => import('./screens/practice.tsx'), 'EpisodePage'), Reward = from(() => import('./screens/reward.tsx'), 'EpisodeRewardPage'), Review = from(() => import('./screens/review.tsx'), 'ReviewPage'), Tips = from(lesson, 'TipsPage'), Watch = from(lesson, 'WatchPage');
 const ReadingChat = from(chats, 'ReadingChatPage'), Tutor = from(tutor, 'TutorPage');
 const Profile = from(profile, 'ProfilePage'), HallOfFame = from(profile, 'HallOfFamePage'), Awards = from(profile, 'AwardsPage'), Settings = from(settings, 'SettingsPage'), Offline = from(settings, 'OfflinePage'), EnglishLevel = from(settings, 'EnglishLevelPage');
-const Onboarding = from(() => import('./screens/onboarding.tsx'), 'OnboardingPage'), LanguageTest = from(tests, 'LanguageTestPage'), LevelCheck = from(tests, 'LevelCheckPage');
+const Account = from(() => import('./screens/account.tsx'), 'AccountPage'), Onboarding = from(() => import('./screens/onboarding.tsx'), 'OnboardingPage'), LanguageTest = from(tests, 'LanguageTestPage'), LevelCheck = from(tests, 'LevelCheckPage');
 
 function Shell() {
+  const { news } = useAccount(); // progress of another device came: the page shows it
   const tab = (to: string, icon: string, label: string, className = '') => <NavLink to={to} className={({ isActive }) => `${className}${isActive ? ' active' : ''}`}><Icon name={icon} />{label}</NavLink>;
   return (
     <div className="shell">
@@ -40,7 +42,7 @@ function Shell() {
         {tab('/words', 'ic_nav_words', t('screen.words.header'))}{tab('/grammar', 'ic_nav_grammar', t('screen.grammar.header'))}
         {tab('/profile', 'ic_profile', t('screen.profile.header'), 'only-wide push')}{tab('/settings', 'ic_setting', t('common.settings'), 'only-wide')}
       </nav>
-      <main><Suspense fallback={<Loading />}><Outlet /></Suspense></main>
+      <main key={news}><Suspense fallback={<Loading />}><Outlet /></Suspense></main>
     </div>
   );
 }
@@ -48,7 +50,7 @@ function Shell() {
 function Fresh() { const { pathname, search } = useLocation(); return <Outlet key={pathname + search} />; }
 function Changes() {
   const { pathname } = useLocation();
-  useEffect(() => { stopPlaying(); scrollTo(0, 0); }, [pathname]);
+  useEffect(() => { stopPlaying(); scrollTo(0, 0); pageChanged(); }, [pathname]);
   return null;
 }
 /** A page that fails shows this instead of nothing; the next page starts clean. */
@@ -93,7 +95,7 @@ export function App() {
           <Route path="/episode/:id" element={<EpisodeInfo />} /><Route path="/episode/:id/practice" element={<Episode />} /><Route path="/episode/:id/reward" element={<Reward />} /><Route path="/episode/:id/review" element={<Review />} />
           <Route path="/episode/:id/tips" element={<Tips />} /><Route path="/watch/:id" element={<Watch />} />
           <Route path="/chat/:id/:difficulty" element={<ReadingChat />} /><Route path="/tutor/:id" element={<Tutor />} />
-          <Route path="/hall-of-fame" element={<HallOfFame />} /><Route path="/awards/:type" element={<Awards />} /><Route path="/offline" element={<Offline />} /><Route path="/english-level" element={<EnglishLevel />} />
+          <Route path="/account" element={<Account />} /><Route path="/hall-of-fame" element={<HallOfFame />} /><Route path="/awards/:type" element={<Awards />} /><Route path="/offline" element={<Offline />} /><Route path="/english-level" element={<EnglishLevel />} />
           <Route path="/welcome" element={<Onboarding />} /><Route path="/language-test" element={<LanguageTest />} /><Route path="/level-check" element={<LevelCheck />} />
           <Route path="*" element={<NotFound />} />
           </Route>

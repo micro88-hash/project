@@ -1,7 +1,7 @@
 # API
 
-> The former server version. Since version 1.0 the web and PC apps do not use it: the tutor runs inside the app
-> (see [ARCHITECTURE.md](ARCHITECTURE.md)).
+The web and PC apps use `health`, `auth` (without `onboarding`) and `progress`; how, is in
+[ARCHITECTURE.md](ARCHITECTURE.md#account-and-saved-progress). The rest is from the version before 1.0.
 
 All endpoints use `/api/v1`.
 
@@ -27,7 +27,7 @@ All endpoints use `/api/v1`.
 
 ## Authentication
 
-The API stores normalized user profiles in the `users` collection and password hashes (scrypt) instead of plaintext passwords. Successful registration and login set an HttpOnly, SameSite=Lax session cookie; its server-side token hash is stored in `auth_sessions` and expires after seven days.
+The API stores normalized user profiles in the `users` collection and password hashes (scrypt) instead of plaintext passwords. Successful registration and login set an HttpOnly, SameSite=Lax session cookie; its server-side token hash is stored in `auth_sessions` and expires seven days after the last use.
 
 - `POST /api/v1/auth/register` — create an account from `name`, `username`, `email`, `phoneNumber`, and `password`; signs in the new account.
 - `POST /api/v1/auth/login` — accepts `usernameOrEmail` and `password`.
@@ -36,7 +36,19 @@ The API stores normalized user profiles in the `users` collection and password h
 - `PATCH /api/v1/auth/onboarding/progress` — saves the current quiz step and that step’s validated values, so progress can be restored after refresh.
 - `POST /api/v1/auth/onboarding` — saves the user's learning preferences and English-check answers, computes the score on the API, then marks onboarding complete.
 
-New accounts and accounts without a completed onboarding record are sent to `/start` at first sign-in. The next quiz steps use `/name`, `/personalPlan`, `/level`, `/how`, `/learningEfficiencyFocus`, `/why`, and `/goodHands1`. Usernames and email addresses are unique and case-insensitive. Password reset is not implemented.
+Usernames and email addresses are unique and case-insensitive. Password reset is not implemented.
+
+## Progress
+
+Both need the session cookie; without it the answer is 401.
+
+- `GET /api/v1/progress?after=<revision>` — what was saved after this revision (0: everything), the oldest first:
+  `{ "changes": [{ "kind": "word_progress_info", "key": "7", "data": { … } }], "revision": 12, "more": false }`.
+  `data` is `null` for a deleted row. With `more: true` ask again with the new `revision`.
+- `POST /api/v1/progress` with `{ "base": 12, "changes": [ … ] }` — saves up to 500 rows and answers `{ "revision": 13 }`.
+  `base` is the last revision that the device knows. When another device saved since, the answer is 409: load first.
+
+`data` is a flat object of texts, numbers and `null`. A request can have 8 MB.
 
 ## Swagger
 
@@ -52,4 +64,4 @@ Open `http://127.0.0.1:3001/api/v1/docs`.
 - `/api/v1/pronunciation`
 - `/api/v1/health`
 
-Authentication routes are implemented; the other initial routes remain placeholders until their schemas and behaviors are implemented.
+`auth`, `progress` and `health` are implemented; the other initial routes are placeholders.

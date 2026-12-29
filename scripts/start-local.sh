@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Starts the Vite dev server, then opens the desktop app.
-# Closing the desktop window (or Ctrl+C) stops the server.
-#   --web-only   do not open the desktop app
-#   --with-api   also start MongoDB and the API (apps/api), which the apps do not use
+# Starts MongoDB, the server with the accounts (apps/api) and the Vite dev server, then opens the desktop app.
+# Closing the desktop window (or Ctrl+C) stops the servers; MongoDB goes on.
+#   --web-only    do not open the desktop app
+#   --no-server   without MongoDB and accounts: progress stays on this PC
 set -euo pipefail
 
 project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$project_root"
 
-with_api=false
+with_api=true
 desktop=true
 for arg in "$@"; do
   case "$arg" in
     --web-only) desktop=false ;;
-    --with-api) with_api=true ;;
+    --no-server) with_api=false ;;
     *) echo "Unknown option: $arg" >&2; exit 2 ;;
   esac
 done

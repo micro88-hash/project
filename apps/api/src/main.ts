@@ -2,10 +2,12 @@ import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { ValidationPipe, Logger } from "@nestjs/common";
 import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
+  app.useBodyParser("json", { limit: "8mb" }); // the first saving of a learner's progress
   app.setGlobalPrefix(process.env.API_PREFIX || "api/v1");
   app.enableCors({
     origin: (process.env.CORS_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173")

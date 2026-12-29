@@ -83,6 +83,7 @@ export class AiChatService {
 
   /** The engine's topics, with how many of each topic's scenarios this learner has completed. */
   async topics(user: AuthUser) {
+    await this.content.ready();
     const completed = await this.scenarioStats.aggregate<{ _id: string; count: number }>([
       { $match: { userId: this.userId(user) } },
       { $group: { _id: "$topic", count: { $sum: 1 } } },
@@ -104,6 +105,7 @@ export class AiChatService {
 
   /** Starts a conversation on [topicId] (Android: ConversationRepository.start). */
   async start(user: AuthUser, topicId: string) {
+    await this.content.ready();
     if (!this.content.topicNames.has(topicId)) throw new BadRequestException(`Unknown topic "${topicId}"`);
     const userId = this.userId(user);
     const day = epochDay();

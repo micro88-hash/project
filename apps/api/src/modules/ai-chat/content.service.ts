@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { InjectConnection } from "@nestjs/mongoose";
 import { readFileSync } from "node:fs";
@@ -14,12 +14,12 @@ type QuestionFile = { topic: string; scenarios: Array<{ id: string }> };
 type VocabularyFile = { words: Array<{ w: string }> };
 
 /**
- * Owns the conversation content. On start it seeds MongoDB once (see content-seed.ts), writes the
+ * Owns the conversation content. At the first chat it seeds MongoDB once (see content-seed.ts), writes the
  * engine's content folder from the database and reads the facts the API needs besides the engine.
  * If the database step fails, the engine runs on the package's own content instead.
  */
 @Injectable()
-export class ChatContentService implements OnModuleInit {
+export class ChatContentService {
   private readonly logger = new Logger(ChatContentService.name);
   readonly packageDir: string;
   /** The folder the engine loads; valid once ready() resolves. */
@@ -36,10 +36,6 @@ export class ChatContentService implements OnModuleInit {
     this.packageDir = resolve(config.get<string>("engine.dir") ?? "../../packages/lola-engine");
     this.exportDir = resolve(config.get<string>("storageRoot") ?? "../../storage", "engine-content");
     this.contentDir = join(this.packageDir, "content");
-  }
-
-  onModuleInit(): Promise<void> {
-    return this.ready();
   }
 
   ready(): Promise<void> {

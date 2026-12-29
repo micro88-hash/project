@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { backend } from '../backend.ts';
 import { t } from '../i18n.ts';
-import { Bar, Icon, levelName, Loading, Loscar, Page, Pic, Sheet, useLoad } from '../ui.tsx';
-import { achievementTitle, AwardSheet, News, Palms, saveBackup, Streak } from './awards.tsx';
+import { Bar, Icon, levelName, Loading, Loscar, Page, Pic, Row, Sheet, useLoad } from '../ui.tsx';
+import { SaveProgress } from './account.tsx';
+import { achievementTitle, AwardSheet, News, Palms, Streak } from './awards.tsx';
 
 const AWARDS = ACHIEVEMENT_TYPES.filter((x) => x !== 'UNSPEAKABLE'), ORDER = { COMPLETED: 0, STARTED: 1, LOCKED: 2 };
 
@@ -24,7 +25,7 @@ export function ProfilePage() {
     <Page title={t('screen.profile.header')} right={<Link to="/settings" className="icon-btn" aria-label={t('common.settings')}><Icon name="ic_setting" /></Link>}>
       <div className="col" style={{ gap: 16 }}>
         <div className="row"><Pic src={null} icon="ic_profile" size={40} style={{ width: 64, height: 64, borderRadius: '50%', flex: 'none' }} /><button className="grow" onClick={() => setName(data.username ?? '')}><h2>{data.username || t('onboarding.fill.name.placeholder')} <Icon name="ic_edit_white_24" size={16} /></h2><p className="muted">{levelName(data.englishLevel)}</p></button></div>
-        <button className="btn block" onClick={() => void saveBackup()}>{t('screen.profile.auth.header')}</button>
+        <SaveProgress />
         <Streak current={data.currentStreak} week={data.week} freezes={data.freezes} challenge={data.challenge} today={data.todayActive} />
         {number(data.wordsLearned, t('screen.profile.progress.words.spoken'))}
         <div className="card"><div className="row between"><h2>{t('screen.profile.progress.hall.of.fame.title')}</h2><Link className="chip" style={{ textDecoration: 'none', background: 'var(--card2)' }} to="/hall-of-fame">{t('common.all')}<Icon name="ic_chevron_right" size={18} /></Link></div>
@@ -64,7 +65,7 @@ export function HallOfFamePage() {
   useEffect(() => { box.current?.querySelectorAll<HTMLElement>('.scroll').forEach((row) => { const n = Number(row.dataset.at); if (n > 0) row.scrollTo({ left: n * 140 }); }); }, [data]);
   if (!data) return <Page back title={t('screen.profile.progress.hall.of.fame.title')}><Loading error={error} /></Page>;
   const group = (to: string, title: string, text: string, at: number, list: React.ReactNode) => (
-    <div className="card col" key={to}><Link to={to} className="row between" style={{ textDecoration: 'none' }}><h2>{title}</h2><Icon name="ic_chevron_right" /></Link><p className="muted small">{text}</p><div className="scroll medals" data-at={at}>{list}</div></div>);
+    <div className="card col" key={to}><Link to={to} className="row between" style={{ textDecoration: 'none' }}><h2>{title}</h2><Icon name="ic_chevron_right" /></Link><p className="muted small">{text}</p><Row className="medals" data-at={at}>{list}</Row></div>);
   return (
     <Page wide back title={t('screen.profile.progress.hall.of.fame.title')}><div className="col" style={{ gap: 16 }} ref={box}>
       {group('/awards/LOSCAR', t('screen.profile.progress.hall.of.fame.loscar.awards'), t('screen.profile.progress.subtitle'), data.courses.findIndex((c) => c.episodesFinished < c.episodes) - 1, data.courses.map((c) => <LoscarMedal key={c.courseId} c={c} />))}

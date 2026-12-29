@@ -1,4 +1,6 @@
 /** The front page of the web site, for people who have not started the app in this browser yet. The PC version has none. */
+import { useEffect } from 'react';
+import { lookForServer, useServer } from '../server.ts';
 import './landing.css';
 
 const image = (name: string) => `/landing/${name}`;
@@ -28,12 +30,14 @@ const reviews = [
 ];
 const metrics = [['2million.webp', '2+ million users'], ['125000.webp', '125,000+ ratings'], ['48AverageRating.webp', '4.8 average rating']] as const;
 
-export function LandingPage({ onStart }: { onStart: () => void }) {
+export function LandingPage({ onStart, onSignIn }: { onStart: () => void; onSignIn: () => void }) {
+  const server = useServer();
+  useEffect(() => { void lookForServer(); }, []);
   return (
     <div className="landing-page">
       <header className="landing-header">
         <div className="landing-brand"><img src={image('logo-icon.webp')} alt="" /><span>Lola Speak</span></div>
-        <div className="landing-actions"><button className="landing-signup" onClick={onStart}>Start learning</button></div>
+        <div className="landing-actions">{(server === 'ok' || server === 'down') && <button className="landing-login" onClick={onSignIn}>Sign in</button>}<button className="landing-signup" onClick={onStart}>Start learning</button></div>
       </header>
 
       <main>

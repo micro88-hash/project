@@ -2,8 +2,11 @@
 import type { AchievementItem, StreakDay } from '@lolaspeak/data';
 import { platform } from '@lolaspeak/platform';
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAccount } from '../account.ts';
 import { backend } from '../backend.ts';
 import { t } from '../i18n.ts';
+import { useServer } from '../server.ts';
 import { settings, updateSettings } from '../settings.ts';
 import { Bar, Icon, Pic, Sheet, toast } from '../ui.tsx';
 import { WidgetOffer } from '../widget.tsx';
@@ -22,7 +25,11 @@ export function achievementResult(a: AchievementItem, progress = false): string 
   return text ? t(text, amount) : amount;
 }
 
-/** Everything is saved at once, so "Save Progress" of the Android app writes the backup file here. */
+/** "Save Progress". Null when the account does it by itself. Without one: the page to sign in, or the backup file on a site without a server. */
+function useSave(): (() => Promise<void> | void) | null {
+  const navigate = useNavigate(), server = useServer(), { account } = useAccount();
+  return account ? null : server === 'none' ? saveBackup : () => navigate('/account');
+}
 export async function saveBackup(): Promise<void> {
   try { await platform.saveFile(`lola-speak-${new Date().toLocaleDateString('sv')}.db`, await backend.exportDb()); } catch (e) { console.error(e); toast(t('web.speech.failed')); }
 }
@@ -40,9 +47,10 @@ export function Palms({ children }: { children: React.ReactNode }) {
   return <div className="palms"><img src="/img/palm_left.webp" alt="" /><div className="col center" style={{ gap: 4 }}>{children}</div><img src="/img/palm_right.webp" alt="" /></div>;
 }
 export function AwardSheet({ a, fresh, onClose }: { a: AchievementItem; fresh?: boolean; onClose: () => void }) {
+  const save = useSave();
   return (
     <Sheet onClose={onClose}><Award a={a} fresh={fresh} />
-      <button className="btn block" onClick={async () => { await saveBackup(); onClose(); }}>{t('screen.profile.auth.header')}</button><button className="btn text block" onClick={onClose}>{t('common.no.thanks')}</button></Sheet>);
+      {save ? <><button className="btn block" onClick={async () => { await save(); onClose(); }}>{t('screen.profile.auth.header')}</button><button className="btn text block" onClick={onClose}>{t('common.no.thanks')}</button></> : <button className="btn block" onClick={onClose}>{t('common.continue')}</button>}</Sheet>);
 }
 /** "Award Progress!": the next level of every award. */
 export function AwardProgress({ list }: { list: AchievementItem[] }) {

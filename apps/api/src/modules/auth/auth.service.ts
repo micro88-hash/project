@@ -8,7 +8,8 @@ import { User, UserDocument } from "./schemas/user.schema";
 
 const PASSWORD_KEY_LENGTH = 64;
 const SCRYPT_OPTIONS = { N: 32_768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
-const SESSION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const SESSION_LIFETIME_MS = 7 * DAY_MS;
 
 export type AuthUser = {
   id: string;
@@ -224,6 +225,10 @@ export class AuthService {
 
     if (!session) {
       throw new UnauthorizedException("Your session has expired. Please sign in again.");
+    }
+    // whoever learns every week stays signed in; the cookie gets its new date in GET /auth/me
+    if (session.expiresAt.getTime() < Date.now() + SESSION_LIFETIME_MS - DAY_MS) {
+      await this.sessions.updateOne({ _id: session._id }, { $set: { expiresAt: new Date(Date.now() + SESSION_LIFETIME_MS) } }).exec();
     }
 
     const user = await this.users.findById(session.userId).exec();

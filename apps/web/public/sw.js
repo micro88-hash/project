@@ -52,7 +52,7 @@ async function part(response, range) {
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || e.request.headers.has('X-Lola-Download')) return;
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/') || e.request.headers.has('X-Lola-Download')) return;
   if (url.pathname.startsWith('/content/')) {
     e.respondWith((async () => {
       if (url.pathname === '/content/version.json') {

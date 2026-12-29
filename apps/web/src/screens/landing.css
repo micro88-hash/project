@@ -44,6 +44,17 @@
   gap: 20px;
 }
 
+.landing-login {
+  min-height: 42px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.landing-login:hover {
+  text-decoration: underline;
+}
+
 .landing-signup {
   display: inline-flex;
   min-height: 42px;

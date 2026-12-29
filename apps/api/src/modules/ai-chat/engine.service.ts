@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy, ServiceUnavailableException } from "@nestjs/common";
+import { Injectable, Logger, OnModuleDestroy, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
@@ -16,11 +16,11 @@ export type EnginePaths = { engineDir: string; binary: string; modelsDir: string
 
 /**
  * Runs the C++ conversation engine (packages/lola-engine) as a child process and talks to it
- * with one JSON line per request. The process starts with the API and is restarted on demand
- * if it exits. Requests are answered in order, so a FIFO of pending callers is enough.
+ * with one JSON line per request. The process starts with the first chat (accounts and progress
+ * do not need it) and is restarted on demand if it exits. Requests are answered in order, so a FIFO of pending callers is enough.
  */
 @Injectable()
-export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
+export class EngineService implements OnModuleDestroy {
   private readonly logger = new Logger(EngineService.name);
   private child?: ChildProcessWithoutNullStreams;
   private loading?: Promise<EngineInfo>;
@@ -37,11 +37,6 @@ export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
       modelsDir: join(engineDir, "models"),
       cacheDir: resolve(config.get<string>("storageRoot") ?? "../../storage", "engine-cache"),
     };
-  }
-
-  onApplicationBootstrap() {
-    // Loading takes a few seconds (models + sentence vectors), so start it right away.
-    this.ensureLoaded().catch((error: Error) => this.logger.warn(`AI chat engine unavailable: ${error.message}`));
   }
 
   onModuleDestroy() {
@@ -78,7 +73,6 @@ export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
 
   private async launch(): Promise<EngineInfo> {
     const { binary, modelsDir, cacheDir } = this.paths;
-    // The content folder is written from MongoDB when the module starts.
     await this.content.ready();
     const contentDir = this.content.contentDir;
     if (!existsSync(binary)) {

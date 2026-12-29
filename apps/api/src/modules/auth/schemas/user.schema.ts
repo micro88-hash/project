@@ -58,6 +58,13 @@ export class User {
 
   @Prop({ type: Date, default: null })
   englishQuizCompletedAt!: Date | null;
+
+  /** How often learning progress was saved, see modules/progress. */
+  @Prop({ type: Number, default: 0 })
+  progressRevision!: number;
+
+  @Prop({ type: Date, default: null })
+  progressSavedAt!: Date | null;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

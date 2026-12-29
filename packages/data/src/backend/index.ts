@@ -8,6 +8,7 @@ import { GrammarRepository } from './grammar.ts';
 import { JourneyRepository } from './journey.ts';
 import { MiscRepository } from './misc.ts';
 import { SpeakRepository } from './speak.ts';
+import { SyncRepository } from './sync.ts';
 import { AchievementsRepository, AppStateRepository, CHALLENGE_DAYS, StreakRepository, type AchievementItem, type EnglishLevel, type StreakDay } from './state.ts';
 import { Daos } from './util.ts';
 import { WordsRepository } from './words.ts';
@@ -26,8 +27,10 @@ export class LocalBackend {
   readonly misc: MiscRepository;
   readonly state: AppStateRepository;
   readonly progress: ProgressRepository;
+  readonly sync: SyncRepository;
 
-  constructor(db: Db) {
+  /** `openState`: the small database of the account, see sync.ts */
+  constructor(db: Db, openState: () => Db = () => { throw new Error('No place for the account'); }) {
     const d = new Daos(db);
     const streaks = new StreakRepository(d);
     this.state = new AppStateRepository(d);
@@ -37,6 +40,7 @@ export class LocalBackend {
     this.grammar = new GrammarRepository(d, streaks);
     this.misc = new MiscRepository(d);
     this.progress = new ProgressRepository(d, this.state, streaks, this.misc);
+    this.sync = new SyncRepository(db, openState);
   }
 }
 

@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { backend } from '../backend.ts';
 import { language, LANGUAGES, setLanguage, t, type Language, type TextKey } from '../i18n.ts';
+import { useServer } from '../server.ts';
 import { canRemind, setReminder } from '../reminder.ts';
 import { DEFAULT_TIME } from '../reminderPlan.ts';
 import { settings, updateSettings } from '../settings.ts';
@@ -25,7 +26,7 @@ export function OnboardingPage() {
 const INTRO = [['speaking', 'onboarding.short.feedback.title', 'onboarding.short.feedback.subtitle'], ['words', 'onboarding.short.new.words.title', 'onboarding.short.new.words.subtitle'], ['brain', 'onboarding.short.exercise.title', 'onboarding.short.exercise.subtitle'], [null, 'onboarding.short.what.you.get.title', null]] as const;
 const GET = [['1_1', 'tutor'], ['1_2', 'feedback'], ['1_3', 'vocabulary'], ['2_1', 'pronunciation'], ['2_2', 'grammar'], ['2_3', 'confidence']] as const;
 function Intro({ onDone }: { onDone: () => void }) {
-  const [n, setN] = useState(0), [video, title, text] = INTRO[n]!;
+  const [n, setN] = useState(0), [video, title, text] = INTRO[n]!, navigate = useNavigate(), server = useServer();
   const next = () => (n + 1 < INTRO.length ? setN(n + 1) : onDone());
   return (
     <div className="intro" key={n}>{video && <IntroVideo name={video} />}
@@ -33,7 +34,8 @@ function Intro({ onDone }: { onDone: () => void }) {
       <div className="row between">{n > 0 ? <button className="icon-btn" aria-label={t('common.back')} onClick={() => setN(n - 1)}><Icon name="ic_arrow_back_white_24" /></button> : <span />}<LanguageSelect /></div>
       <h1 className="silver">{t(title)}</h1>{text && <p>{t(text)}</p>}
       {!video && <div className="get">{GET.map(([picture, what]) => <div className="row" key={picture}>{picture === '1_1' ? <Icon name="short_onboarding_what_you_get_1_1" size={72} /> : picture === '2_3' ? <Icon name="short_onboarding_what_you_get_2_3" size={72} /> : <img src={`/img/get_${picture}.webp`} alt="" width={72} height={72} />}<b>{t(`onboarding.short.what.you.get.${what}`)}</b></div>)}</div>}
-      <button className="btn" autoFocus onClick={next}>{t('screen.practice.guide.control.next')}</button></div>);
+      <button className="btn" autoFocus onClick={next}>{t('screen.practice.guide.control.next')}</button>
+      {n === 0 && (server === 'ok' || server === 'down') && <button className="btn text" onClick={() => navigate('/account')}>{t('onboarding.have.account')}</button>}</div>);
 }
 /** The film of a page, then its second part again and again. */
 function IntroVideo({ name }: { name: string }) {

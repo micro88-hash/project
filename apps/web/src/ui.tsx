@@ -1,7 +1,7 @@
 /** The building blocks of the screens. */
 import { resolveMedia } from '@lolaspeak/platform';
 import { effect, onPlaying, play, playingKey, stopPlaying, voiceUrl } from '@lolaspeak/speech';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type DependencyList, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type DependencyList, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { backend } from './backend.ts';
 import { t } from './i18n.ts';
@@ -110,6 +110,20 @@ export function Page({ title, back, right, wide, fill, blue, children }: { title
 }
 export function Section({ title, more, children }: { title: ReactNode; more?: ReactNode; children: ReactNode }) {
   return <section><div className="title"><h2>{title}</h2>{more}</div>{children}</section>;
+}
+/** A row that goes on beyond the edge. Fingers and touchpads move it, for the mouse there are arrows where it goes on. */
+export function Row({ className = '', children, ...rest }: ComponentProps<'div'> & { 'data-at'?: number }) {
+  const ref = useRef<HTMLDivElement>(null), [more, setMore] = useState({ left: false, right: false });
+  const look = useCallback(() => {
+    const e = ref.current; if (!e) return;
+    const left = e.scrollLeft > 4, right = e.scrollLeft + e.clientWidth < e.scrollWidth - 4;
+    setMore((x) => (x.left === left && x.right === right ? x : { left, right }));
+  }, []);
+  useEffect(() => { const o = new ResizeObserver(look); o.observe(ref.current!); return () => o.disconnect(); }, [look]);
+  useEffect(look); // other cards
+  const arrow = (side: 'left' | 'right', label: string) => more[side] && (
+    <button className={`icon-btn ${side}`} tabIndex={-1} aria-label={label} onClick={() => ref.current!.scrollBy({ left: ref.current!.clientWidth * (side === 'left' ? -0.8 : 0.8), behavior: 'smooth' })}><Icon name="ic_chevron_right" style={side === 'left' ? { transform: 'scaleX(-1)' } : undefined} /></button>);
+  return <div className={`rail${more.left ? ' more-left' : ''}${more.right ? ' more-right' : ''}`}><div {...rest} className={`scroll ${className}`} ref={ref} onScroll={look}>{children}</div>{arrow('left', t('common.back'))}{arrow('right', t('screen.practice.guide.control.next'))}</div>;
 }
 export function Bar({ value, color }: { value: number; color?: string }) {
   const percent = Math.max(0, Math.min(100, value * 100));

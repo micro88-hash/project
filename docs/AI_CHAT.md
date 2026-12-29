@@ -1,6 +1,6 @@
 # AI chat (AI Speaking → By Topic)
 
-> The former server version. Since version 1.0 the web and PC apps do not use it: the tutor runs inside the app
+> The AI chat of the version before 1.0. The web and PC apps do not use it: the tutor runs inside the app
 > (see [ARCHITECTURE.md](ARCHITECTURE.md)).
 
 Learners practise conversations with Lola, an offline English tutor. It is the same engine as the
@@ -26,7 +26,7 @@ flowchart LR
   answers `start <json>` and `respond <json>` with one JSON line each. The messages are the same
   as `EngineProtocol.kt` in the Android project.
 - **API (`apps/api/src/modules/ai-chat`)**:
-  - `EngineService` runs the engine as a child process when the API starts, and restarts it if
+  - `EngineService` runs the engine as a child process from the first chat on, and restarts it if
     it exits.
   - `AiChatService` is the Android `ConversationRepository` ported to MongoDB. Each turn reads a
     fresh learner context (memories, question and scenario history, vocabulary, frequent
@@ -68,10 +68,10 @@ in MongoDB:
 Each document is the engine's own JSON item (same fields as in `content/`) plus `topic`,
 `source` (`base` = the Android app's bank, `extra` = generated) and `order`.
 
-- **First start**: if `ai_content_meta` has no `seed` document, the API seeds the collections from
+- **First chat**: if `ai_content_meta` has no `seed` document, the API seeds the collections from
   `packages/lola-engine/content/` and `packages/lola-engine/seed/*.json.gz` (takes a few seconds).
   After that the seed never runs again by itself, so edits in the database are kept.
-- **Every start**: the API writes the engine's content folder from the database to
+- **First chat after every start**: the API writes the engine's content folder from the database to
   `storage/engine-content/` and starts the engine on it. If MongoDB fails, the engine falls back
   to the package's own `content/` and the API logs an error.
 - **Changing content**: edit, add or delete documents, then restart the API. The engine reports

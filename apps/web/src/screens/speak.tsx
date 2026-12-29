@@ -6,7 +6,7 @@ import { backend } from '../backend.ts';
 import { t } from '../i18n.ts';
 import { settings, updateSettings, useSettings } from '../settings.ts';
 import { Tour } from '../tour.tsx';
-import { Bar, Dashes, Icon, levelName, Loading, Page, Pic, ProfileLink, Section, Sheet, useLoad } from '../ui.tsx';
+import { Bar, Dashes, Icon, levelName, Loading, Page, Pic, ProfileLink, Row, Section, Sheet, useLoad } from '../ui.tsx';
 import { CourseCard } from './courses.tsx';
 import { sectionColor } from './kinds.ts';
 
@@ -33,13 +33,13 @@ export function SpeakPage() {
   return (
     <Page wide title={t('screen.speak.header')} right={<ProfileLink />}>
       <Link to="/buddy" className="hero" style={{ textDecoration: 'none', '--c': 'var(--brand)' } as CSSProperties}><Icon name="ic_ai_stars_gradient_48" size={48} /><div className="grow"><h2>{t('screen.study.buddy.title')}</h2><p className="muted small">{t('onboarding.short.feedback.subtitle')}</p></div><Icon name="ic_chevron_right" /></Link>
-      <Section title={t('screen.speak.practice.ai.speaking')} more={<All to="/topics" />}><div className="scroll tall">{data.topics.map((x, i) => (
-        <Link key={x.info.id} className={`tile topic-tile g${i % 3}`} to={`/tutor/${x.info.id}`}><Pic src={x.info.image} icon="ic_journey_free_speaking_32" />{x.progress?.completed && <span className="mark"><Done /></span>}<b>{x.info.description}</b></Link>))}</div></Section>
-      <Section title={t('screen.speak.practice.reading.chats')} more={<All to="/chats" />}><div className="scroll partners">{data.chats.map(({ partner, next }) => (
-        <Link key={partner.id} className="partner" to={`/chat/${next.chat.id}/${next.level}`}><span className="face"><Pic src={partner.cover} className="avatar" icon="ic_journey_chats_32" />{next.progress.some((p) => p.completed) && <Done size={28} />}</span><b>{partner.name}</b><span className="muted small">{next.chat.title}</span></Link>))}</div></Section>
-      <Section title={t('screen.speak.practice.experiences')} more={<All to="/courses" />}><div className="scroll wide">{data.courses.map((c) => <CourseCard key={c.courseId} c={c} />)}</div></Section>
-      <Section title={t('screen.speak.practice.pronunciation')} more={<All to="/packs" />}><div className="scroll small">{data.packs.map((p) => (
-        <Link key={p.id} className="partner pack" to={`/pronunciation/pack/${p.id}`}><span className="face"><Pic src={p.cover} icon="ic_journey_pronunciation_32" />{p.total > 0 && p.passed === p.total && <Done />}</span><span className="small strong">{p.title}</span></Link>))}</div></Section>
+      <Section title={t('screen.speak.practice.ai.speaking')} more={<All to="/topics" />}><Row className="tall">{data.topics.map((x, i) => (
+        <Link key={x.info.id} className={`tile topic-tile g${i % 3}`} to={`/tutor/${x.info.id}`}><Pic src={x.info.image} icon="ic_journey_free_speaking_32" />{x.progress?.completed && <span className="mark"><Done /></span>}<b>{x.info.description}</b></Link>))}</Row></Section>
+      <Section title={t('screen.speak.practice.reading.chats')} more={<All to="/chats" />}><Row className="partners">{data.chats.map(({ partner, next }) => (
+        <Link key={partner.id} className="partner" to={`/chat/${next.chat.id}/${next.level}`}><span className="face"><Pic src={partner.cover} className="avatar" icon="ic_journey_chats_32" />{next.progress.some((p) => p.completed) && <Done size={28} />}</span><b>{partner.name}</b><span className="muted small">{next.chat.title}</span></Link>))}</Row></Section>
+      <Section title={t('screen.speak.practice.experiences')} more={<All to="/courses" />}><Row className="wide">{data.courses.map((c) => <CourseCard key={c.courseId} c={c} />)}</Row></Section>
+      <Section title={t('screen.speak.practice.pronunciation')} more={<All to="/packs" />}><Row className="small">{data.packs.map((p) => (
+        <Link key={p.id} className="partner pack" to={`/pronunciation/pack/${p.id}`}><span className="face"><Pic src={p.cover} icon="ic_journey_pronunciation_32" />{p.total > 0 && p.passed === p.total && <Done />}</span><span className="small strong">{p.title}</span></Link>))}</Row></Section>
     </Page>);
 }
 
@@ -62,9 +62,9 @@ export function TopicsPage() {
     <Page wide={byTopic} back title={title}>
       <div className="switcher" role="tablist">{tab(false, t('ai.speaking.program'))}{tab(true, t('ai.speaking.by.topic'))}</div>
       {!byTopic ? <Program sections={data[1].filter((s) => s.topics.length)} /> : <>
-        <div className="scroll big">{categories.map((c) => { const x = nextTopic(c.topics); return (
+        <Row className="big">{categories.map((c) => { const x = nextTopic(c.topics); return (
           <div key={c.info.id} className="card pick"><span className="row"><Pic src={c.info.smallImage ?? c.info.image} className="emblem" icon="ic_journey_free_speaking_32" /><b className="grow">{c.info.name}</b><Goals x={x} /></span>
-            <Pic src={x.info.image} className="figure" icon="ic_journey_free_speaking_32" size={56} /><b className="center">{x.info.description}</b><Link className="btn low" to={`/tutor/${x.info.id}`}>{t(x.progress ? 'common.continue' : 'personalizing.button.start')}</Link></div>); })}</div>
+            <Pic src={x.info.image} className="figure" icon="ic_journey_free_speaking_32" size={56} /><b className="center">{x.info.description}</b><Link className="btn low" to={`/tutor/${x.info.id}`}>{t(x.progress ? 'common.continue' : 'personalizing.button.start')}</Link></div>); })}</Row>
         <Section title={t('chats.list.all.topics.header')}><div className="grid big">{categories.map((c) => (
           <Link key={c.info.id} className="item category" to={`/topics?category=${c.info.id}`}><Pic src={c.info.image} className="emblem" icon="ic_journey_free_speaking_32" /><span className="grow"><b>{c.info.name}</b><Bar value={c.topics.filter((x) => x.progress?.completed).length / c.topics.length} /></span></Link>))}</div></Section></>}
     </Page>);
@@ -100,9 +100,9 @@ export function ReadingChatsPage() {
   const partner = data.find((x) => x.partner.id === Number(params.get('partner'))) ?? data[0];
   return (
     <Page wide back title={title} right={<button className="icon-btn difficulty" aria-label={`${t('screen.settings.change.difficulty')}: ${difficultyName(level)}`} title={difficultyName(level)} onClick={() => setChoose(true)}><Gauge d={level} size={44} /></button>}>
-      <div className="scroll partners row-of" role="tablist">{data.map((x) => (
+      <Row className="partners row-of" role="tablist">{data.map((x) => (
         <button key={x.partner.id} role="tab" aria-selected={x === partner} className={`partner${x === partner ? ' on' : ''}`} onClick={() => setParams({ partner: String(x.partner.id) }, { replace: true })}>
-          <Dashes size={84} total={x.chats.length} done={x.chats.filter(finished).length}><Pic src={x.partner.cover} className="avatar" icon="ic_journey_chats_32" /></Dashes><b>{x.partner.name}</b><span className="muted small">{x.partner.description}</span></button>))}</div>
+          <Dashes size={84} total={x.chats.length} done={x.chats.filter(finished).length}><Pic src={x.partner.cover} className="avatar" icon="ic_journey_chats_32" /></Dashes><b>{x.partner.name}</b><span className="muted small">{x.partner.description}</span></button>))}</Row>
       {partner && <div className="grid chats">{partner.chats.map((c) => { const p = c.progress.find((x) => x.level === level); return (
         <Link key={c.chat.id} className="partner chat-tile" to={`/chat/${c.chat.id}/${level}`}><span className="face"><Pic src={c.chat.cover ?? c.chat.previewFirstFrame} className="avatar" icon="ic_journey_chats_32" size={48} />{p?.completed && <Done size={32} />}</span>
           <b>{c.chat.title}</b>{p && <span className="muted small">{Math.round(p.quality)}%</span>}<span className="btn low">{t(p ? 'common.continue' : 'screen.chats.action.button.label')}</span></Link>); })}</div>}

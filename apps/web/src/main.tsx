@@ -19,7 +19,8 @@ function Site() {
     navigator.serviceWorker.register('/sw.js').catch((e: unknown) => console.error('No offline start', e));
   }, [landing]);
   if (!landing) return <Boot />;
-  return <Suspense><LandingPage onStart={() => { setStarted(); setLanding(false); scrollTo(0, 0); }} /></Suspense>;
+  const start = (page = '') => { location.hash = page; setStarted(); setLanding(false); scrollTo(0, 0); };
+  return <Suspense><LandingPage onStart={() => start()} onSignIn={() => start('#/account')} /></Suspense>;
 }
 
 createRoot(document.getElementById('root')!).render(<Site />);

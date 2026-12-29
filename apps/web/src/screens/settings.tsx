@@ -10,6 +10,7 @@ import { DEFAULT_TIME } from '../reminderPlan.ts';
 import { updateSettings, useSettings } from '../settings.ts';
 import { Bar, Confirm, Icon, levelName, Loading, Lottie, Page, Section, toast, useBack, useLoad } from '../ui.tsx';
 import { canWidget, openWidget } from '../widget.tsx';
+import { useAccountLine } from './account.tsx';
 
 export const megabytes = (n: number) => `${Math.round(n / 1e6)} MB`;
 const today = () => new Date().toLocaleDateString('sv');
@@ -25,14 +26,15 @@ function Reminder() {
 }
 
 export function SettingsPage() {
-  const s = useSettings();
+  const s = useSettings(), account = useAccountLine();
   const { data, reload } = useLoad(() => Promise.all([backend.state.englishLevel(), backend.words.getDailyWordsCount(), backend.misc.getReports()]), []);
   const [restore, setRestore] = useState<Uint8Array | null>(null), [busy, setBusy] = useState(false);
-  const link = (to: string, icon: string, title: string, value?: string) => <Link className="item" to={to}><Icon name={icon} /><span className="grow">{title}</span>{value && <span className="muted">{value}</span>}<Icon name="ic_chevron_right" /></Link>;
+  const link = (to: string, icon: string, title: string, value?: string) => <Link className="item" to={to}><Icon name={icon} /><span className="grow" style={{ minWidth: 0, overflowWrap: 'break-word' }}>{title}</span>{value && <span className="muted">{value}</span>}<Icon name="ic_chevron_right" /></Link>;
   const toggle = (title: string, on: boolean, change: (on: boolean) => void) => <label className="item"><span className="grow">{title}</span><input type="checkbox" className="switch" checked={on} onChange={(e) => change(e.target.checked)} /></label>;
   const run = async (job: () => Promise<void>) => { setBusy(true); try { await job(); } catch (e) { console.error(e); toast(e instanceof Error ? e.message : t('web.speech.failed')); } finally { setBusy(false); } };
   return (
     <Page title={t('common.settings')} back>
+      {account !== null && <Section title={t('web.account.title')}><div className="list">{link('/account', 'ic_profile', account)}</div></Section>}
       {canRemind() && <Section title={t('notifications.request.title')}><Reminder /></Section>}
       <Section title={t('screen.journey.header')}><div className="list">
         {link('/english-level', 'ic_rocket', t('screen.settings.change.difficulty'), data && levelName(data[0]))}{link('/journey/settings', 'ic_nav_journey', t('screen.settings.journey.settings'))}{link('/language-test', 'ic_nav_words', t('onboarding.vocabulary.test.entrance.title'))}{link('/level-check', 'ic_book_with_tick', t('level.check.confirm'))}

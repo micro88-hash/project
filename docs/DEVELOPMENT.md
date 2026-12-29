@@ -54,6 +54,9 @@ pnpm test:kotlin     # the same parity data on the JVM, as Android runs the code
 | `score`, `pronunciation`, `parity`, `tutor`, `parity-tutor` | scoring and tutor, compared with the Android code |
 | `web` | rules behind the pages: levels, reminders, plurals, sounds of a phrase, melody |
 | `content-version`, `desktop-files` | content pack, file server of the PC version |
+| `desktop-offline` | the PC version asks no server, and the models of all engines are in the content pack |
+| `sync` | the learner's progress on two devices with one account: both directions, without a connection, conflicts |
+| `server` | the server over HTTP with a MongoDB database of its own (`lolaDB_test_…`, deleted afterwards); skipped without MongoDB on port 3000 or before `pnpm build:api` |
 
 `tests/parity` holds real recordings and scripted conversations with the results of the JVM build. `test:kotlin` checks
 them on the JVM, `test` on the JavaScript build. After a wanted change of scores, tutor content or engine, write them
@@ -70,7 +73,11 @@ The first installer build downloads its packing tools. Packing takes some minute
 makes it faster and the file a little larger. `pnpm --filter @lolaspeak/desktop build:dir` only makes the folder
 `apps/desktop/release/win-unpacked`, to try the program without an installer.
 
-## Former server version
+## Server
 
-`pnpm dev:api` starts the API. It needs a `.env` (copy `.env.example`) and MongoDB on `127.0.0.1:3000`, database
-`lolaDB` (`scripts/start-mongodb.ps1`); its AI chat also needs `pnpm build:engine`. The web and PC apps do not use it.
+`pnpm server` starts MongoDB on `127.0.0.1:3000` (`scripts/start-mongodb.ps1`, data in `C:\MongoDB\data`) and the server on
+`127.0.0.1:3001`, database `lolaDB`. The settings are in `.env` (copy `.env.example`). `pnpm dev:api` is for work on the
+server: it starts again after every change, and MongoDB must run already.
+
+The page always asks its own address, `/api/…`. `pnpm dev` and `pnpm preview` pass that on to port 3001, or to the address in
+`LOLA_API_URL`. The PC version never asks for the server, also not when it is started from the sources.

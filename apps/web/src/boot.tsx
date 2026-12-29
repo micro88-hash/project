@@ -2,19 +2,19 @@
 import { useEffect, useState } from 'react';
 import { contentUrl, dropOldContent, loadContentVersion } from '@lolaspeak/platform';
 import { connectTutor } from '@lolaspeak/speech';
+import { DATABASE, startAccount } from './account.ts';
 import { App } from './App.tsx';
 import { backend } from './backend.ts';
 import { initLanguage, t } from './i18n.ts';
 import { startReminder } from './reminder.ts';
 import { settings } from './settings.ts';
 
-const DATABASE = 'database/backend_no_tran.db';
-
 async function start(first: () => void): Promise<void> {
   if (!('storage' in navigator) || !navigator.storage.getDirectory || !globalThis.WebAssembly || !navigator.locks) throw new Error('UNSUPPORTED');
   await loadContentVersion();
   const slow = setTimeout(first, 1200);
   try { await backend.open(contentUrl(DATABASE)); } finally { clearTimeout(slow); }
+  await startAccount();
   connectTutor(backend.misc);
   void navigator.storage.persist?.();
   void dropOldContent();

@@ -10,6 +10,7 @@
     "dev": "pnpm run dev:web",
     "dev:web": "pnpm --filter @lolaspeak/web dev",
     "dev:desktop": "pnpm --filter @lolaspeak/desktop dev",
+    "server": "node scripts/server.mjs",
     "dev:api": "pnpm --filter @lolaspeak/api start:dev",
     "build": "pnpm run build:desktop",
     "build:web": "pnpm --filter @lolaspeak/web build",
