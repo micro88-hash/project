@@ -7,7 +7,7 @@ The learner's voice in the tests was a recording, not a person at a microphone.
 
 | Area | Result |
 |---|---|
-| `pnpm typecheck`, `pnpm test` | no errors; 59 of 59 tests |
+| `pnpm typecheck`, `pnpm test` | no errors; 63 of 63 tests |
 | Same results as the Android code | 4 scripted tutor conversations, grammar checks and pronunciation scores are equal on the JVM and in JavaScript |
 | First start | front page (web only), films, level, vocabulary test, topics, reminder, program, level check, Journey; web and PC. Nothing is downloaded before "Start learning" |
 | Journey | one item of every kind to its end, unit completed, award, rating window; also when the page is loaded again in the middle |
@@ -22,13 +22,14 @@ The learner's voice in the tests was a recording, not a person at a microphone.
 | Offline | download (681 MB), then server off and browser restarted: all main pages, voices, scoring and AI Speaking work |
 | Update of the site | an installed older version loads the new one in the background and shows it at the next start |
 | PC program without any network | new profile, every host name blocked: first start, every page; the four voices, each understood by the recognition; pronunciation 100 % with a native recording; an episode; AI Speaking with a correction ("go" → "went"); Study Buddy. Chromium's network log: no name looked up, no connection |
-| PC program (packaged, not installed) | first start, every page, closing and opening, words widget, reminder with start in the background, icon in the notification area; allows the microphone, but not camera, screen, other windows or the internet |
+| PC program | first start, every page, closing and opening, words widget, reminder with start in the background, icon in the notification area; allows the microphone, but not camera, screen, other windows or the internet |
+| Installer | installed for one user into a folder on another drive: starts, takes over the progress and the reminder of the profile, no connections |
 | Connections | web: only the project's own server; PC: none, it does not even reach a server on the same PC |
 | Former AI chat of the server | topics, one chat and an answer |
 
 ## Not tested
 
-- running the installer itself, updating and removing (the program folder in it was tested)
+- updating an installed program and removing it
 - the look of the reminder's Windows notification: Windows shows it only for an installed program
 - a real person with a real microphone, and noisy rooms
 - Firefox, Safari, Edge, phones
@@ -40,7 +41,8 @@ The learner's voice in the tests was a recording, not a person at a microphone.
 
 ## Known limitations
 
-- A voice takes about 60 % of its own length to be made, so a long new answer is heard 3–5 s after it is shown. Spoken texts are kept.
+- A voice takes about 60 % of its own length to be made. On a computer with 8 threads and 8 GB of memory three workers share the sentences: a new
+  answer is heard 1.5–4 s after it is shown, the first line of a chat after about 5 s. Smaller computers wait longer. Spoken texts are kept.
 - Accounts (web version): a forgotten password cannot be reset. Voice recordings are not saved to the account. AI chats and first answers from the
   version before 1.0 stay in MongoDB, but the apps do not show them.
 - The installer is not signed: Windows shows a warning on other computers.

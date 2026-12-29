@@ -43,3 +43,4 @@ Only the web version uses it. One computer runs MongoDB and the server program:
 3. Let the web server pass `/api/` on to `http://127.0.0.1:3001`. The two samples in `infrastructure/hosting` show how.
 
 **Backup of the data:** `mongodump --port 3000 --db lolaDB`. Neither MongoDB nor the server starts with Windows by itself.
+MongoDB ends when its drive is full. Make space and run `pnpm server` again; meanwhile the web version keeps working on the device.

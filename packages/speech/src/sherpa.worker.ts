@@ -39,6 +39,7 @@ const loadTts = () => (voice ??= (async () => {
 const handlers = {
   configure(contentBase: string, contentQuery: string) { base = contentBase; query = contentQuery; },
   async warmUp() { await loadTts(); await loadAsr(); },
+  async warmUpVoice() { await loadTts(); },
   /** `pcm`: 16 kHz mono with the silence of SpeechText.prepareForAsr around it. */
   async transcribe(pcm: Float32Array): Promise<string> {
     const asr = await loadAsr();

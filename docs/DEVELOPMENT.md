@@ -52,6 +52,7 @@ pnpm test:kotlin     # the same parity data on the JVM, as Android runs the code
 |---|---|
 | `backend`, `features`, `room` | queries, progress, Journey, collections, awards, texts of the database |
 | `score`, `pronunciation`, `parity`, `tutor`, `parity-tutor` | scoring and tutor, compared with the Android code |
+| `sentences` | a long answer spoken by several voice workers at once |
 | `web` | rules behind the pages: levels, reminders, plurals, sounds of a phrase, melody |
 | `content-version`, `desktop-files` | content pack, file server of the PC version |
 | `desktop-offline` | the PC version asks no server, and the models of all engines are in the content pack |

@@ -2,6 +2,7 @@
 import { contentVersion } from '@lolaspeak/platform';
 import type { EngineHandlers } from './engine.worker.ts';
 import { remote } from './rpc.ts';
+import { sayTogether } from './sentences.ts';
 import type { PronunciationResponse } from './score.ts';
 import type { SherpaHandlers } from './sherpa.worker.ts';
 
@@ -16,6 +17,13 @@ const configured = <T extends { configure: (...a: never[]) => unknown }>(worker:
   return worker as Worker & { __api?: T };
 };
 const sherpa = remote<SherpaHandlers>(() => configured(new Worker(new URL('./sherpa.worker.ts', import.meta.url), { type: 'module', name: 'lola-speech' })));
+/** Two more voices on a computer with cores and memory to spare: a long answer is heard sooner. Each needs its own copy of the voice model. */
+const spare = globalThis.navigator?.hardwareConcurrency >= 8 && ((globalThis.navigator as { deviceMemory?: number }).deviceMemory ?? 8) >= 8;
+const extraVoices = (spare ? [1, 2] : []).map(() => ({ state: 'off' as 'off' | 'loading' | 'ready', worker: remote<SherpaHandlers>(() => configured(new Worker(new URL('./sherpa.worker.ts', import.meta.url), { type: 'module', name: 'lola-voice' }))) }));
+/** After the main engine, so that it is not slower at the start. */
+function loadExtraVoices(): void {
+  for (const h of extraVoices) if (h.state === 'off') { h.state = 'loading'; h.worker.warmUpVoice().then(() => { h.state = 'ready'; }, (e) => { h.state = 'off'; console.error(e); }); }
+}
 const newEngine = () => configured(new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module', name: 'lola-engine' }));
 const scorer = remote<EngineHandlers>(newEngine);
 const tutor = remote<EngineHandlers>(newEngine);
@@ -84,7 +92,7 @@ export function voiceUrl(text: string, voice = 'MALE'): Promise<string | null> {
       const cache = await caches.open(TTS_CACHE).catch(() => null); // no Cache Storage (private window): just not kept
       const hit = await cache?.match(request).catch(() => undefined);
       if (hit) return URL.createObjectURL(await hit.blob());
-      const samples = await sherpa.synthesize(prepared, sid, 1);
+      const samples = await sayTogether(prepared, (s) => sherpa.synthesize(s, sid, 1), extraVoices.filter((h) => h.state === 'ready').map((h) => (s) => h.worker.synthesize(s, sid, 1)));
       if (!samples.length) return null;
       const wav = new Blob([await toWav(samples, VOICE_RATE) as BlobPart], { type: 'audio/wav' });
       await cache?.put(request, new Response(wav)).catch(() => undefined);
@@ -159,7 +167,7 @@ export async function checkSentence(said: string, target: string | null, withNat
 
 // ------------------------------------------------------------------ loading and memory
 export const warmUp = {
-  speech: () => sherpa.warmUp(),
+  speech: () => sherpa.warmUp().then(loadExtraVoices),
   pronunciation: () => scorer.warmUpScorer(),
   tutor: loadTutor,
 };
