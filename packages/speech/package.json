@@ -1,0 +1,21 @@
+{
+  "name": "@lolaspeak/speech",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "postinstall": "node scripts/vendor-sherpa.mjs",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@lolaspeak/platform": "workspace:*",
+    "@lolaspeak/shared-kt": "workspace:*",
+    "onnxruntime-web": "1.31.1",
+    "sherpa-onnx": "2.0.4"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

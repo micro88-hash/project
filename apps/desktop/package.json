@@ -1,28 +1,37 @@
 {
   "name": "@lolaspeak/desktop",
-  "version": "0.1.0",
+  "productName": "Lola Speak",
+  "version": "1.0.0",
   "private": true,
-  "main": "dist/electron/main.js",
+  "main": "dist/main.js",
+  "description": "Lola Speak desktop application",
+  "author": {
+    "name": "Lola Speak",
+    "email": "support@lolaspeak.local"
+  },
   "scripts": {
-    "build": "tsc -p electron/tsconfig.json && electron-builder",
-    "build:win": "tsc -p electron/tsconfig.json && electron-builder --win nsis",
-    "build:linux": "tsc -p electron/tsconfig.json && electron-builder --linux AppImage deb",
-    "build:electron": "tsc -p electron/tsconfig.json",
-    "dev": "pnpm run build:electron && node scripts/dev.mjs",
-    "typecheck": "tsc -p electron/tsconfig.json --noEmit"
+    "compile": "tsc -p electron",
+    "dev": "pnpm run compile && node scripts/dev.mjs",
+    "build": "pnpm run compile && electron-builder",
+    "build:dir": "pnpm run compile && electron-builder --dir",
+    "build:win": "pnpm run compile && electron-builder --win nsis",
+    "build:linux": "pnpm run compile && electron-builder --linux AppImage deb",
+    "typecheck": "tsc -p electron --noEmit"
   },
   "devDependencies": {
-    "@types/node": "^22.19.3",
-    "electron": "^39.2.7",
-    "electron-builder": "^26.3.3",
-    "typescript": "^5.9.3"
+    "@types/node": "22.20.7",
+    "electron": "39.8.10",
+    "electron-builder": "26.18.0",
+    "typescript": "5.9.3"
   },
   "build": {
     "appId": "com.lolaspeak.desktop",
-    "productName": "Lola Speak",
+    "copyright": "Lola Speak",
     "asar": true,
+    "electronDist": "node_modules/electron/dist",
     "directories": {
-      "output": "release"
+      "output": "release",
+      "buildResources": "resources"
     },
     "files": [
       "dist/**/*",
@@ -31,18 +40,53 @@
     "extraResources": [
       {
         "from": "../web/dist",
-        "to": "web"
+        "to": "web",
+        "filter": [
+          "**/*",
+          "!landing/**"
+        ]
+      },
+      {
+        "from": "../../content-dist",
+        "to": "content"
       }
     ],
+    "electronLanguages": [
+      "en-US",
+      "ja",
+      "ru",
+      "zh-CN"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false
+    },
+    "publish": null,
     "win": {
       "target": [
         "nsis"
       ],
-      "artifactName": "${productName}-Setup-${version}.${ext}"
+      "icon": "resources/icon.ico",
+      "artifactName": "Lola Speak Setup ${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "differentialPackage": false
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.education",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Lola Speak listens to you speak English."
+      }
     },
     "linux": {
       "target": [
@@ -52,12 +96,8 @@
       "category": "Education",
       "maintainer": "Lola Speak",
       "synopsis": "English-learning desktop app",
-      "artifactName": "${productName}-${version}-${arch}.${ext}"
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
+      "icon": "resources/icon.png"
     }
-  },
-  "description": "Lola Speak desktop application",
-  "author": {
-    "name": "Lola Speak",
-    "email": "support@lolaspeak.local"
   }
 }

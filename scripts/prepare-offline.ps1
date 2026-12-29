@@ -14,6 +14,6 @@ corepack prepare "pnpm@$PnpmVersion" --activate
 pnpm install --frozen-lockfile
 pnpm fetch --store-dir $npmStore --frozen-lockfile
 
-Write-Host "Add the MongoDB Windows installer to $TransferDirectory\installers before transfer."
-Write-Host "Redis is optional for the current foundation; add a Windows-compatible package only if enabling background jobs."
+Write-Host "Also transfer the content pack (content-dist) and the caches of electron and electron-builder: see docs\OFFLINE_SETUP.md."
+Write-Host "MongoDB is only needed for the API (apps\api)."
 Write-Host "Offline preparation complete at $TransferDirectory"

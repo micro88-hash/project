@@ -1,0 +1,3 @@
+{ "name": "@lolaspeak/shared-kt", "version": "1.0.0", "private": true, "type": "module",
+  "description": "Kotlin/JS build of ../../shared (gradlew :shared:syncWeb writes dist/)",
+  "main": "./src/index.mjs", "types": "./src/index.d.mts" }

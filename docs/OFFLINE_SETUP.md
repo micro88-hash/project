@@ -1,25 +1,28 @@
-# Offline Development Setup
+# Development on a PC without internet
 
-## Prepare on a connected Windows machine
+## Prepare on a connected Windows PC
 
-1. Install and pin Node.js 22 and pnpm 12.4.2.
-2. Run `.\scripts\prepare-offline.ps1`.
-3. Download the MongoDB Windows installer matching the target architecture.
-4. Add Node.js, pnpm, the MongoDB installer, and the complete repository to `offline-packages/`.
-5. Copy `offline-packages/`, the source repository, and installers to the disconnected workstation.
+1. Install Node.js 22, pnpm 12.4.2 and Python 3.
+2. Run `.\scripts\prepare-offline.ps1`. It fills `offline-packages\npm\store` with all packages.
+3. Run `pnpm build` once. After it, Electron and the packing tools are in their caches:
+   `%LOCALAPPDATA%\electron\Cache` and `%LOCALAPPDATA%\electron-builder\Cache`.
+4. Copy to the other PC: this project with `offline-packages` and `content-dist`, the two caches (same folders), and the
+   installers of Node.js and Python.
 
 The pnpm store is transferred separately and is not replaced by `node_modules`.
 
-```powershell
-corepack prepare pnpm@12.4.2 --activate
-pnpm install --frozen-lockfile
-pnpm fetch --store-dir ".\offline-packages\npm\store" --frozen-lockfile
-```
+## Install on the PC without internet
 
-The selected pnpm lockfile must exist. `pnpm fetch` downloads package artifacts into the exported store. Native binaries and Electron release artifacts may have platform-specific requirements and must be prepared for Windows.
+1. Install Node.js 22 and Python 3, and activate pnpm (`corepack prepare pnpm@12.4.2 --activate` needs its archive).
+2. Run `.\scripts\install-offline.ps1`.
+3. Start with `.\scripts\start-local.ps1` and open http://127.0.0.1:5173.
+
+`pnpm kotlin` works without internet if the Gradle archive and the local Maven repository are on the PC (see
+[DEVELOPMENT.md](DEVELOPMENT.md)).
 
 ## Limitations
 
-- Electron Builder may invoke platform-specific tools and download Electron artifacts unless already in the pnpm/npm cache. Pre-download and test the exact Windows build.
-- The MongoDB Windows installer, Node.js installer, and Corepack/pnpm assets must be independently transferred.
-- Redis is not required for the current foundation. If future background processing requires it, prepare and test a Windows-compatible local Redis alternative separately.
+- pnpm checks the lock file once with the npm registry. On a PC that never did this, an offline install can stop with
+  `ERR_PNPM_NO_OFFLINE_META`; then copy pnpm's cache too: `%LOCALAPPDATA%\pnpm-cache`.
+- A complete installation on a disconnected PC was not tested.
+- The API (`apps/api`) also needs the MongoDB installer.

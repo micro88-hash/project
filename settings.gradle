@@ -1,0 +1,23 @@
+// Only the Kotlin code of shared/ is built with Gradle. Everything comes from the local Maven repository, no network
+// is used: H:/maven-repo, or the folder in the environment variable LOLA_MAVEN.
+// The path is repeated on purpose: the pluginManagement block cannot see variables of this script.
+pluginManagement {
+    repositories {
+        maven {
+            name = 'localMaven'
+            url = uri(new File(System.getenv('LOLA_MAVEN') ?: 'H:/maven-repo'))
+        }
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        maven {
+            name = 'localMaven'
+            url = uri(new File(System.getenv('LOLA_MAVEN') ?: 'H:/maven-repo'))
+        }
+    }
+}
+
+rootProject.name = 'lolaspeak-web-pc'
+include ':shared'

@@ -1,5 +1,8 @@
 # AI chat (AI Speaking → By Topic)
 
+> The former server version. Since version 1.0 the web and PC apps do not use it: the tutor runs inside the app
+> (see [ARCHITECTURE.md](ARCHITECTURE.md)).
+
 Learners practise conversations with Lola, an offline English tutor. It is the same engine as the
 Android app (`lola_chatting`): no language model and no cloud. It combines rule-based NLU, MiniLM
 sentence embeddings, a dialogue state machine, authored question banks and templates, grammar

@@ -1,236 +1,105 @@
-import { useEffect, useState } from "react";
-import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import axios from "axios";
-import { Award, BarChart3, Bell, BookOpen, Flame, GraduationCap, Headphones, LogOut, MessageCircle, Mic2, Settings, TrendingUp, Video, Volume2 } from "lucide-react";
-import { AiChatPage } from "./AiChatPage";
-import { AiSpeakingPage } from "./AiSpeakingPage";
-import { AchievementsPage, ChallengePage, CoursesPage, Dashboard, GrammarLessonPage, GrammarPage, LearningPlanPage, ListeningPage, NotificationsPage, PronunciationPage, ProgressPage, SettingsPage, SpeakingFeedbackPage, SpeakingPracticePage, VideoLessonPage, VideoLessonsPage, VocabularyPage, VocabularyReviewPage } from "./pages";
-import { ForgotPassword, Login, Register } from "./AuthPages";
-import LandingPage from "./LandingPage";
-import { getApiErrorMessage, getCurrentUser, logoutAccount, type AuthUser } from "./auth-api";
-import QuizFlow from "./QuizFlow";
-import QuizStartPage from "./QuizStartPage";
+import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { HashRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { stopPlaying } from '@lolaspeak/speech';
+import { backend } from './backend.ts';
+import { t } from './i18n.ts';
+import { Icon, Loading, Page, Toasts, useLoad } from './ui.tsx';
+import { WidgetHost } from './widget.tsx';
+import { JourneyPage } from './screens/journey.tsx';
 
-const navigation = [
-  { to: "/dashboard", label: "Dashboard", icon: BarChart3 },
-  { to: "/challenge", label: "Daily challenge", icon: Flame },
-  { to: "/progress", label: "My progress", icon: TrendingUp },
-  { to: "/achievements", label: "Achievements", icon: Award },
-  { to: "/notifications", label: "Notifications", icon: Bell },
-  { to: "/courses", label: "Courses", icon: GraduationCap },
-  { to: "/conversation", label: "AI Practice", icon: MessageCircle },
-  { to: "/video-lessons", label: "Video lessons", icon: Video },
-  { to: "/listening", label: "Listening", icon: Headphones },
-  { to: "/pronunciation", label: "Pronunciation", icon: Mic2 },
-  { to: "/vocabulary", label: "Vocabulary", icon: BookOpen },
-  { to: "/grammar", label: "Grammar", icon: Volume2 },
-];
-
-const quizStepRoutes = ["name", "personalPlan", "level", "how", "learningEfficiencyFocus", "why", "goodHands1", "test"];
-
-export default function App() {
-  return (
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/start" element={<QuizStartPage />} />
-      {quizStepRoutes.map((step) => <Route key={step} path={`/${step}`} element={<AuthenticatedQuiz />} />)}
-      <Route path="/quiz/*" element={<Navigate to="/start" replace />} />
-      <Route path="/*" element={<Shell />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
-  );
+/** After an update of the web site the files of the page that is open are gone: it starts again, once, with the new ones. */
+async function afterUpdate<T>(load: () => Promise<T>): Promise<T> {
+  try { return await load(); } catch (e) {
+    const last = Number(sessionStorage.getItem('lola.reload'));
+    if (!navigator.onLine || Date.now() - last < 30_000) throw e;
+    sessionStorage.setItem('lola.reload', String(Date.now()));
+    location.reload();
+    return new Promise<never>(() => {});
+  }
 }
-
-function AuthenticatedQuiz() {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [status, setStatus] = useState<"checking" | "ready" | "unauthenticated" | "error">("checking");
-  const [error, setError] = useState("");
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    setStatus("checking");
-    getCurrentUser()
-      .then((currentUser) => {
-        if (active) {
-          setUser(currentUser);
-          setStatus("ready");
-        }
-      })
-      .catch((requestError: unknown) => {
-        if (!active) return;
-        if (axios.isAxiosError(requestError) && requestError.response?.status === 401) {
-          setStatus("unauthenticated");
-        } else {
-          setError(getApiErrorMessage(requestError));
-          setStatus("error");
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
-
-  if (status === "checking") {
-    return <main className="grid min-h-screen place-items-center bg-black text-slate-400">Checking your session...</main>;
-  }
-  if (status === "unauthenticated") {
-    return <Navigate to="/login" replace />;
-  }
-  if (status === "error") {
-    return (
-      <main className="grid min-h-screen place-items-center bg-black p-6 text-center text-white">
-        <div>
-          <p role="alert">{error}</p>
-          <button className="mt-4 rounded-lg bg-lime-300 px-4 py-2 font-semibold text-black" onClick={() => setAttempt((value) => value + 1)}>
-            Try again
-          </button>
-        </div>
-      </main>
-    );
-  }
-  if (!user || !user.requiresOnboarding) {
-    return <Navigate to="/dashboard" replace />;
-  }
-  return <QuizFlow initialName={user.name} onboarding={user.onboarding} />;
-}
+const from = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) => lazy(async () => ({ default: (await afterUpdate(load))[name] }));
+const journey = () => import('./screens/journey-more.tsx'), words = () => import('./screens/words.tsx'), practice = () => import('./screens/words-practice.tsx');
+const grammar = () => import('./screens/grammar.tsx'), speak = () => import('./screens/speak.tsx'), courses = () => import('./screens/courses.tsx'), lesson = () => import('./screens/lesson.tsx');
+const chats = () => import('./screens/chats.tsx'), tutor = () => import('./screens/tutor.tsx'), profile = () => import('./screens/profile.tsx'), settings = () => import('./screens/settings.tsx'), tests = () => import('./screens/tests.tsx');
+const Sections = from(journey, 'SectionsPage'), JourneySettings = from(journey, 'JourneySettingsPage'), UnitCompleted = from(journey, 'UnitCompletedPage');
+const Words = from(words, 'WordsPage'), WordsList = from(words, 'WordsListPage'), WordsToLearn = from(words, 'WordsToLearnPage'), Collections = from(() => import('./screens/collections.tsx'), 'CollectionsPage'), WordsPractice = from(practice, 'WordsPracticePage'), GrammarPractice = from(practice, 'GrammarPracticePage');
+const Grammar = from(grammar, 'GrammarPage'), Theory = from(grammar, 'TheoryPage'), GrammarSpeaking = from(grammar, 'GrammarSpeakingPage');
+const Speak = from(speak, 'SpeakPage'), Packs = from(speak, 'PacksPage'), Courses = from(courses, 'CoursesPage'), Course = from(courses, 'CoursePage'), Topics = from(speak, 'TopicsPage'), ReadingChats = from(speak, 'ReadingChatsPage'), Buddy = from(() => import('./screens/buddy.tsx'), 'BuddyPage');
+const Pronunciation = from(() => import('./screens/pronunciation.tsx'), 'PronunciationPage');
+const EpisodeInfo = from(courses, 'EpisodeInfoPage'), Episode = from(() => import('./screens/practice.tsx'), 'EpisodePage'), Reward = from(() => import('./screens/reward.tsx'), 'EpisodeRewardPage'), Review = from(() => import('./screens/review.tsx'), 'ReviewPage'), Tips = from(lesson, 'TipsPage'), Watch = from(lesson, 'WatchPage');
+const ReadingChat = from(chats, 'ReadingChatPage'), Tutor = from(tutor, 'TutorPage');
+const Profile = from(profile, 'ProfilePage'), HallOfFame = from(profile, 'HallOfFamePage'), Awards = from(profile, 'AwardsPage'), Settings = from(settings, 'SettingsPage'), Offline = from(settings, 'OfflinePage'), EnglishLevel = from(settings, 'EnglishLevelPage');
+const Onboarding = from(() => import('./screens/onboarding.tsx'), 'OnboardingPage'), LanguageTest = from(tests, 'LanguageTestPage'), LevelCheck = from(tests, 'LevelCheckPage');
 
 function Shell() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [sessionStatus, setSessionStatus] = useState<"checking" | "authenticated" | "unauthenticated" | "error">("checking");
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
-  const [sessionError, setSessionError] = useState("");
-  const [sessionCheckAttempt, setSessionCheckAttempt] = useState(0);
-  const [loggingOut, setLoggingOut] = useState(false);
-  const [logoutError, setLogoutError] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    setSessionStatus("checking");
-    getCurrentUser()
-      .then((user) => {
-        if (active) {
-          setCurrentUser(user);
-          setSessionStatus("authenticated");
-        }
-      })
-      .catch((error: unknown) => {
-        if (!active) return;
-        if (axios.isAxiosError(error) && error.response?.status === 401) {
-          setSessionStatus("unauthenticated");
-        } else {
-          setSessionError(getApiErrorMessage(error));
-          setSessionStatus("error");
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [sessionCheckAttempt]);
-
-  const signOut = async () => {
-    setLoggingOut(true);
-    setLogoutError("");
-    try {
-      await logoutAccount();
-      navigate("/login", { replace: true });
-    } catch (error) {
-      setLogoutError(getApiErrorMessage(error));
-    } finally {
-      setLoggingOut(false);
-    }
-  };
-
-  if (sessionStatus === "checking") {
-    return <main className="grid min-h-screen place-items-center text-slate-500">Checking your session...</main>;
-  }
-  if (sessionStatus === "unauthenticated") {
-    return <Navigate to="/login" replace />;
-  }
-  if (sessionStatus === "error") {
-    return (
-      <main className="grid min-h-screen place-items-center p-6 text-center">
-        <div>
-          <p role="alert" className="text-red-700">{sessionError}</p>
-          <button className="mt-4 rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white" onClick={() => setSessionCheckAttempt((attempt) => attempt + 1)}>
-            Try again
-          </button>
-        </div>
-      </main>
-    );
-  }
-
-  if (currentUser?.requiresOnboarding) {
-    return <Navigate to="/start" replace />;
-  }
-
+  const tab = (to: string, icon: string, label: string, className = '') => <NavLink to={to} className={({ isActive }) => `${className}${isActive ? ' active' : ''}`}><Icon name={icon} />{label}</NavLink>;
   return (
-    <div className="app-shell">
-      <aside className="app-sidebar">
-        <div className="app-brand">
-          <img src="/assets/lolaspeak/logo-icon.webp" alt="" />
-          <span>Lola Speak</span>
-        </div>
-        <nav className="app-navigation" aria-label="Main navigation">
-          {navigation.map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} className={({ isActive }) => `app-navigation-link${isActive || (to === "/courses" && location.pathname.startsWith("/practice/")) ? " is-active" : ""}`}>
-              <Icon size={19} aria-hidden="true" /> <span>{label}</span>
-            </NavLink>
-          ))}
-        </nav>
-        <div className="app-sidebar-bottom">
-          <NavLink to="/settings" className={({ isActive }) => `app-navigation-link${isActive ? " is-active" : ""}`}>
-            <Settings size={19} aria-hidden="true" /> <span>Settings</span>
-          </NavLink>
-          <div className="app-account">
-            <span className="app-account-avatar">{(currentUser?.onboarding.preferredName || currentUser?.name || "L").slice(0, 1).toUpperCase()}</span>
-            <span className="app-account-copy">
-              <strong>{currentUser?.onboarding.preferredName || currentUser?.name || "Learner"}</strong>
-              <small>{currentUser?.email}</small>
-            </span>
-          </div>
-        </div>
-      </aside>
-      <main className="app-main">
-        <Routes>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/dashboard" element={<Dashboard name={currentUser?.name || "Learner"} onboarding={currentUser?.onboarding} />} />
-          <Route path="/challenge" element={<ChallengePage />} />
-          <Route path="/achievements" element={<AchievementsPage />} />
-          <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/learning-plan" element={<LearningPlanPage name={currentUser?.name || "Learner"} onboarding={currentUser?.onboarding} />} />
-          <Route path="/progress" element={<ProgressPage />} />
-          <Route path="/courses" element={<CoursesPage />} />
-          <Route path="/practice/:storyId/feedback" element={<SpeakingFeedbackPage />} />
-          <Route path="/practice/:storyId" element={<SpeakingPracticePage />} />
-          <Route path="/conversation" element={<AiSpeakingPage />} />
-          <Route path="/conversation/chat/:conversationId" element={<AiChatPage />} />
-          <Route path="/video-lessons/:episodeId" element={<VideoLessonPage />} />
-          <Route path="/video-lessons" element={<VideoLessonsPage />} />
-          <Route path="/listening" element={<ListeningPage />} />
-          <Route path="/pronunciation" element={<PronunciationPage />} />
-          <Route path="/vocabulary/practice" element={<VocabularyReviewPage />} />
-          <Route path="/vocabulary" element={<VocabularyPage />} />
-          <Route path="/grammar/lesson/:lessonId" element={<GrammarLessonPage />} />
-          <Route path="/grammar" element={<GrammarPage />} />
-          <Route path="/settings" element={<SettingsPage name={currentUser?.onboarding.preferredName || currentUser?.name || "Learner"} email={currentUser?.email} />} />
-        </Routes>
-      </main>
-      {/* The chat screen keeps the bottom-right corner for its send button. */}
-      {!location.pathname.startsWith("/conversation/chat/") && (
-        <div className="app-signout-wrap">
-          {logoutError && <p role="alert" className="app-logout-error">{logoutError}</p>}
-          <button aria-label="Sign out" disabled={loggingOut} onClick={signOut} className="app-signout">
-            <LogOut size={16} aria-hidden="true" /> {loggingOut ? "Signing out..." : "Sign out"}
-          </button>
-        </div>
-      )}
+    <div className="shell">
+      <nav className="tabs">
+        {tab('/journey', 'ic_nav_journey', t('screen.journey.header'))}{tab('/speak', 'ic_nav_speak', t('screen.speak.header'))}
+        {tab('/words', 'ic_nav_words', t('screen.words.header'))}{tab('/grammar', 'ic_nav_grammar', t('screen.grammar.header'))}
+        {tab('/profile', 'ic_profile', t('screen.profile.header'), 'only-wide push')}{tab('/settings', 'ic_setting', t('common.settings'), 'only-wide')}
+      </nav>
+      <main><Suspense fallback={<Loading />}><Outlet /></Suspense></main>
     </div>
+  );
+}
+/** Another address is another page, also when only an id changes (the next episode, the next practice): it starts anew. */
+function Fresh() { const { pathname, search } = useLocation(); return <Outlet key={pathname + search} />; }
+function Changes() {
+  const { pathname } = useLocation();
+  useEffect(() => { stopPlaying(); scrollTo(0, 0); }, [pathname]);
+  return null;
+}
+/** A page that fails shows this instead of nothing; the next page starts clean. */
+class Guard extends Component<{ path: string; children: ReactNode }, { failed: string | null }> {
+  override state = { failed: null as string | null };
+  static getDerivedStateFromError(e: unknown) { return { failed: e instanceof Error ? e.message : String(e) }; }
+  override componentDidUpdate(before: { path: string }) { if (before.path !== this.props.path && this.state.failed !== null) this.setState({ failed: null }); }
+  override render() {
+    if (this.state.failed === null) return this.props.children;
+    return <Page fill title={t('web.page.failed')}><p className="muted">{this.state.failed}</p>
+      <div className="bottom"><button className="btn block" onClick={() => location.reload()}>{t('common.try.again')}</button><button className="btn second block" onClick={() => { location.hash = '#/journey'; }}>{t('screen.journey.header')}</button></div></Page>;
+  }
+}
+const Guarded = ({ children }: { children: ReactNode }) => <Guard path={useLocation().pathname}>{children}</Guard>;
+const NotFound = () => <Page back title="404"><p className="muted">{t('web.not_found')}</p></Page>;
+
+/** The first start, until its questions are answered. */
+function Start() {
+  const { data } = useLoad(() => backend.misc.getPreferences(), []);
+  return data ? <Navigate replace to={data.onboardingFinishedAt === null ? '/welcome' : '/journey'} /> : <Loading />;
+}
+
+export function App() {
+  return (
+    <HashRouter>
+      <Changes />
+      <Guarded><Suspense fallback={<Loading />}>
+        <Routes>
+          <Route element={<Shell />}>
+            <Route path="/journey" element={<JourneyPage />} /><Route path="/speak" element={<Speak />} />
+            <Route path="/words" element={<Words />} /><Route path="/grammar" element={<Grammar />} />
+            <Route path="/profile" element={<Profile />} /><Route path="/settings" element={<Settings />} />
+          </Route>
+          <Route path="/" element={<Start />} />
+          <Route element={<Fresh />}>
+          <Route path="/journey/sections" element={<Sections />} /><Route path="/journey/settings" element={<JourneySettings />} /><Route path="/journey/unit-completed" element={<UnitCompleted />} />
+          <Route path="/pronunciation/pack/:packId" element={<Pronunciation />} /><Route path="/pronunciation/episode/:episodeId" element={<Pronunciation />} />
+          <Route path="/words/collections" element={<Collections />} /><Route path="/words/list/:kind/:packId?" element={<WordsList />} /><Route path="/words/learn" element={<WordsToLearn />} /><Route path="/words/practice" element={<WordsPractice />} />
+          <Route path="/grammar/theory/:programId/:id" element={<Theory />} /><Route path="/grammar/topic/:programId/:id" element={<GrammarPractice />} /><Route path="/grammar/speaking/:programId/:id" element={<GrammarSpeaking />} />
+          <Route path="/packs" element={<Packs />} /><Route path="/courses" element={<Courses />} /><Route path="/course/:id" element={<Course />} />
+          <Route path="/topics" element={<Topics />} /><Route path="/chats" element={<ReadingChats />} /><Route path="/buddy" element={<Buddy />} />
+          <Route path="/episode/:id" element={<EpisodeInfo />} /><Route path="/episode/:id/practice" element={<Episode />} /><Route path="/episode/:id/reward" element={<Reward />} /><Route path="/episode/:id/review" element={<Review />} />
+          <Route path="/episode/:id/tips" element={<Tips />} /><Route path="/watch/:id" element={<Watch />} />
+          <Route path="/chat/:id/:difficulty" element={<ReadingChat />} /><Route path="/tutor/:id" element={<Tutor />} />
+          <Route path="/hall-of-fame" element={<HallOfFame />} /><Route path="/awards/:type" element={<Awards />} /><Route path="/offline" element={<Offline />} /><Route path="/english-level" element={<EnglishLevel />} />
+          <Route path="/welcome" element={<Onboarding />} /><Route path="/language-test" element={<LanguageTest />} /><Route path="/level-check" element={<LevelCheck />} />
+          <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </Suspense></Guarded>
+      <Toasts /><WidgetHost />
+    </HashRouter>
   );
 }

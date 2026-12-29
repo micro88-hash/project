@@ -1,5 +1,8 @@
 # API
 
+> The former server version. Since version 1.0 the web and PC apps do not use it: the tutor runs inside the app
+> (see [ARCHITECTURE.md](ARCHITECTURE.md)).
+
 All endpoints use `/api/v1`.
 
 ## Conventions

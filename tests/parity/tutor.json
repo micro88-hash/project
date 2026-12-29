@@ -1,0 +1,330 @@
+{
+    "talks": [
+        {
+            "scenario": "lola.211",
+            "settings": {
+                "level": "A2",
+                "correctionFrequency": "MEDIUM",
+                "complexity": "BALANCED",
+                "difficulty": "NORMAL",
+                "sessionLength": 16,
+                "showMinorCorrections": false,
+                "aiGrammar": true
+            },
+            "say": [
+                "Hello, I want eat something without meat.",
+                "Yes, I am vegetarian since two years.",
+                "I like the pasta with tomatoes.",
+                "How much it costs?",
+                "Thank you, goodbye."
+            ],
+            "expected": [
+                {
+                    "text": "Hi there! We have some delicious vegetarian dishes. Are you looking for something spicy, or more mild and refreshing?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                },
+                {
+                    "text": "Meat? That sounds delicious! A useful expression for this topic is \"dessert\", which means sweet food eaten at the end of a meal. How often do you eat meat?",
+                    "corrected": "Hello, I want to eat something without meat.",
+                    "natural": "Hello, I want to eat something without meat.",
+                    "rules": [
+                        "infinitive_after_verb"
+                    ],
+                    "ended": false
+                },
+                {
+                    "text": "That's interesting. While we're here, let me ask you something else about food. When was the last time you ate at a restaurant?",
+                    "corrected": "Yes, I have been vegetarian for two years.",
+                    "natural": "Yes, I have been vegetarian for two years.",
+                    "rules": [
+                        "for_since",
+                        "ai_verb_form"
+                    ],
+                    "ended": false
+                },
+                {
+                    "text": "Mmm, pasta! Good choice. A lot of people love pasta. Where do you usually eat pasta?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                },
+                {
+                    "text": "Good question! I'd love to hear what you think first. So, back to my question. Where do you usually eat pasta?",
+                    "corrected": "How much does it cost?",
+                    "natural": "How much does it cost?",
+                    "rules": [
+                        "ai_missing_word",
+                        "ai_agreement"
+                    ],
+                    "ended": false
+                },
+                {
+                    "text": "Thanks for all your answers! Have a lovely day!",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": true
+                }
+            ]
+        },
+        {
+            "scenario": "lola.8",
+            "settings": {
+                "level": "B1",
+                "correctionFrequency": "ALWAYS",
+                "complexity": "BALANCED",
+                "difficulty": "NORMAL",
+                "sessionLength": 16,
+                "showMinorCorrections": false,
+                "aiGrammar": true
+            },
+            "say": [
+                "I want to go to Japan next summer.",
+                "My brother go with me.",
+                "We will stay there for two weeks, and we want to see the temples in Kyoto.",
+                "I don't know.",
+                "Because the food is delicious and the people are friendly."
+            ],
+            "expected": [
+                {
+                    "text": "Hey! So, if we went on a beach trip, imagine all the water sports we could try! What do you think about that?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                },
+                {
+                    "text": "Ah, Japan? What a great place! I've heard Japan is a wonderful place to visit. Have you been to Japan before?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                },
+                {
+                    "text": "Ooh, how nice! What are you going to do together?",
+                    "corrected": "My brother goes with me.",
+                    "natural": "My brother goes with me.",
+                    "rules": [
+                        "sv_agreement"
+                    ],
+                    "ended": false
+                },
+                {
+                    "text": "Kyoto? I've heard it's a great city. Are you excited?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                },
+                {
+                    "text": "That's OK! We can come back to it later. Let's talk about something a little different. Where did you go on your last trip?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                },
+                {
+                    "text": "Aw, I'm glad you enjoyed it. Did you travel alone?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                }
+            ]
+        },
+        {
+            "scenario": "lola.225",
+            "settings": {
+                "level": "B2",
+                "correctionFrequency": "LOW",
+                "complexity": "RICH",
+                "difficulty": "CHALLENGING",
+                "sessionLength": 16,
+                "showMinorCorrections": false,
+                "aiGrammar": true
+            },
+            "say": [
+                "In my free time I play the guitar and I am reading a lot of books.",
+                "I started when I was ten years old, my father teached me.",
+                "What about you?",
+                "Sometimes I feel sad when I can't practice.",
+                "Yes."
+            ],
+            "expected": [
+                {
+                    "text": "Hi! I love biking and reading novels. What activities do you enjoy doing in your free time?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                },
+                {
+                    "text": "Oh, how lovely! Reading? I love that! Who do you usually read with?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                },
+                {
+                    "text": "Oh, really? It sounds like you have a close bond. What did you do together?",
+                    "corrected": "I started when I was ten years old, My father taught me.",
+                    "natural": "I started when I was ten years old. My father taught me.",
+                    "rules": [
+                        "ai_verb_tense"
+                    ],
+                    "ended": false
+                },
+                {
+                    "text": "Funny you should ask. I like hobbies where you make something with your hands. OK, more English! Would you like to turn your hobby into a job?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                },
+                {
+                    "text": "Aw, that's a shame. I hope things get better soon. What could be the risks?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                },
+                {
+                    "text": "Short and sweet! Let's learn a new word: \"get the hang of\" (idiom) means to learn how to do something. You could say: \"I'm getting the hang of the guitar.\" I've thought about this. I like hobbies where you make something with your hands. So, would you choose reading or watching movies?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                }
+            ]
+        },
+        {
+            "scenario": "daily_life.x.free_time",
+            "settings": {
+                "level": "A1",
+                "correctionFrequency": "MEDIUM",
+                "complexity": "SIMPLE",
+                "difficulty": "EASY",
+                "sessionLength": 16,
+                "showMinorCorrections": false,
+                "aiGrammar": true
+            },
+            "say": [
+                "I watch TV.",
+                "No.",
+                "I has two cats and a dog.",
+                "They is very funny!",
+                "Can you repeat, please?"
+            ],
+            "expected": [
+                {
+                    "text": "What do you think about free time?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                },
+                {
+                    "text": "Oh, TV! I like it too. How often do you watch TV?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                },
+                {
+                    "text": "OK! Here's another everyday question for you. How do you feel about weekends?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                },
+                {
+                    "text": "Oh, aww, how cute! How old is your dog?",
+                    "corrected": "I have two cats and a dog.",
+                    "natural": "I have two cats and a dog.",
+                    "rules": [
+                        "sv_agreement"
+                    ],
+                    "ended": false
+                },
+                {
+                    "text": "Oh, I love that! Are you a fan of weekends?",
+                    "corrected": "They are very funny!",
+                    "natural": "They are very funny!",
+                    "rules": [
+                        "be_agreement"
+                    ],
+                    "ended": false
+                },
+                {
+                    "text": "OK! I'll ask again. Do you like weekends?",
+                    "corrected": null,
+                    "natural": null,
+                    "rules": [],
+                    "ended": false
+                }
+            ]
+        }
+    ],
+    "grammar": [
+        {
+            "text": "She go to school every day.",
+            "corrected": "She goes to school every day."
+        },
+        {
+            "text": "She goes to school every day.",
+            "corrected": null
+        },
+        {
+            "text": "I have went to London last year.",
+            "corrected": "I went to London last year."
+        },
+        {
+            "text": "He don't like coffee.",
+            "corrected": "He doesn't like coffee."
+        },
+        {
+            "text": "Yesterday I buy a new car.",
+            "corrected": "Yesterday I bought a new car."
+        },
+        {
+            "text": "There is many people in the park.",
+            "corrected": "There were many people in the park."
+        },
+        {
+            "text": "I am agree with you.",
+            "corrected": "I agree with you."
+        },
+        {
+            "text": "Can you explain me this word?",
+            "corrected": "Can you explain to me this word?"
+        },
+        {
+            "text": "We was very tired after the trip.",
+            "corrected": "We were very tired after the trip."
+        },
+        {
+            "text": "I look forward to hear from you.",
+            "corrected": "I look forward to hearing from you."
+        },
+        {
+            "text": "This is the most big city in my country.",
+            "corrected": "This is the biggest city in my country."
+        },
+        {
+            "text": "Where you are from?",
+            "corrected": "Where are you from?"
+        },
+        {
+            "text": "I would like a cup of tea, please.",
+            "corrected": null
+        },
+        {
+            "text": "I'm interested on music.",
+            "corrected": "I'm interested in music."
+        }
+    ]
+}

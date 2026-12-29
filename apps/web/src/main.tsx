@@ -1,22 +1,25 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import App from "./App";
-import "./index.css";
+import { platform } from '@lolaspeak/platform';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Boot } from './boot.tsx';
+import './theme.css';
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: { staleTime: 60_000, gcTime: 5 * 60_000, retry: 1, refetchOnWindowFocus: false },
-  },
-});
+const LandingPage = lazy(async () => ({ default: (await import('./screens/landing.tsx')).LandingPage }));
+const STARTED = 'lola.started';
+/** The web site shows its front page until the app was started in this browser. A link into the app, the installed web app and the PC version go straight in. */
+const firstVisit = () => platform.kind === 'web' && !wasStarted() && location.hash.length < 3 && !matchMedia('(display-mode: standalone)').matches;
+/** Browsers that block site data throw here. Then the front page is shown every time, and the app's start says what is wrong. */
+function wasStarted(): boolean { try { return localStorage.getItem(STARTED) !== null; } catch { return false; } }
+function setStarted() { try { localStorage.setItem(STARTED, '1'); } catch { /* see wasStarted */ } }
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </QueryClientProvider>
-  </React.StrictMode>,
-);
+function Site() {
+  const [landing, setLanding] = useState(firstVisit);
+  useEffect(() => { // not before the app is wanted: the worker downloads the whole app
+    if (landing || platform.kind !== 'web' || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('/sw.js').catch((e: unknown) => console.error('No offline start', e));
+  }, [landing]);
+  if (!landing) return <Boot />;
+  return <Suspense><LandingPage onStart={() => { setStarted(); setLanding(false); scrollTo(0, 0); }} /></Suspense>;
+}
+
+createRoot(document.getElementById('root')!).render(<Site />);

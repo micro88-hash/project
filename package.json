@@ -2,19 +2,27 @@
   "name": "lolaspeak",
   "private": true,
   "packageManager": "pnpm@12.4.2",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "pnpm -r --parallel --if-present dev",
+    "content": "python tools/build_web_content.py",
+    "dev": "pnpm run dev:web",
     "dev:web": "pnpm --filter @lolaspeak/web dev",
     "dev:desktop": "pnpm --filter @lolaspeak/desktop dev",
     "dev:api": "pnpm --filter @lolaspeak/api start:dev",
-    "build": "pnpm -r --if-present build",
+    "build": "pnpm run build:desktop",
     "build:web": "pnpm --filter @lolaspeak/web build",
-    "build:desktop": "pnpm --filter @lolaspeak/desktop build",
+    "build:desktop": "pnpm run build:web && pnpm --filter @lolaspeak/desktop build",
     "build:api": "pnpm --filter @lolaspeak/api build",
     "build:engine": "pnpm --filter @lolaspeak/engine build:native",
+    "preview": "pnpm --filter @lolaspeak/web preview",
+    "kotlin": "java -jar gradle/wrapper/gradle-wrapper.jar --offline :shared:syncWeb",
     "sync:engine": "pnpm --filter @lolaspeak/engine sync",
     "seed:chat-content": "pnpm --filter @lolaspeak/api seed:chat-content",
     "lint": "pnpm -r --if-present lint",
-    "typecheck": "pnpm -r --if-present typecheck"
+    "typecheck": "pnpm -r --parallel --if-present typecheck",
+    "test": "pnpm --filter @lolaspeak/desktop compile && node --test --experimental-strip-types --disable-warning=ExperimentalWarning tests/*.test.mjs",
+    "test:kotlin": "java -jar gradle/wrapper/gradle-wrapper.jar --offline :shared:jvmTest"
   }
 }

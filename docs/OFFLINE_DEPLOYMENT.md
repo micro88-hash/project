@@ -1,32 +1,33 @@
-# Offline Deployment
+# Deployment
 
-## Transfer package
+## PC version
 
-Transfer the built repository, Windows installer, Node.js/pnpm installers, MongoDB installer, and data directories.
+`pnpm build` writes `apps/desktop/release/Lola Speak Setup <version>.exe`. The file contains everything: app, database,
+models, sounds. It needs no internet, no server and no administrator rights, but 1 GB for the program and, while it
+installs, 700 MB on drive C: for temporary files. An update installs over the old version.
 
-## Disconnected Windows installation
+Progress is in `%APPDATA%\Lola Speak` and stays there, also when the program is removed. While the daily reminder is
+on, the program starts with Windows and waits in the notification area; removing the program ends that.
 
-1. Install Node.js 22 from `offline-packages/installers/`.
-2. Install pnpm/Corepack or activate the included pnpm archive.
-3. Install MongoDB locally.
-4. Copy the project and offline store to a persistent location.
-5. Run `.\scripts\install-offline.ps1`.
-6. Copy `.env.example` to `.env` and verify local values.
-7. Start MongoDB with `.\scripts\start-mongodb.ps1`.
-8. Run `.\scripts\start-local.ps1`.
-9. Open `http://127.0.0.1:5173` or launch the Electron installer.
+The installer is not signed, so Windows shows a warning ("Windows protected your PC") on other computers. A code signing
+certificate removes it.
 
-Stop the web and API processes with Ctrl+C in their terminals. MongoDB remains running and preserves its data.
+## Web version
 
-## Desktop installation
+Copy `apps/web/dist` to the root of the site and `content-dist` to `/content` of the **same** site. Any static server
+works; there is no server program and no database. It needs:
 
-```powershell
-pnpm build:web
-pnpm build:desktop
-```
+- https (the microphone, the storage and the offline mode do not work without it; `localhost` is an exception)
+- `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` on every answer; without
+  them the speech engines run on one thread and are several times slower
+- Range requests, and the file types `.onnx .ort .db .tsv .webmanifest`
 
-The NSIS installer is written to `apps/desktop/release/`. Install it and launch Lola Speak while the local API and databases are running.
+`infrastructure/hosting/nginx.conf` and `infrastructure/hosting/web.config` (IIS) do this.
 
-## Local network deployment
+The app must be at the root of its address (`https://lola.example.com/`, not `https://example.com/lola/`).
 
-Bind only to an approved private-network interface and configure CORS explicitly. Do not expose MongoDB or Redis ports publicly. The desktop package remains local; a LAN-hosted web build should be served by the local backend or an approved static server. TLS and network authentication are required before exposing beyond a trusted local computer.
+For an update, copy `content-dist` first and `apps/web/dist` after it. Open pages get the new version at the next start.
+
+Progress stays in the browser of the learner. *Settings → Save a backup* moves it to another browser, the PC version or
+the Android app. *Settings → Download for offline use* loads all lessons and models (680 MB), after which the site also
+works without internet.

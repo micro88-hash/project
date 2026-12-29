@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Starts MongoDB, the API and the Vite dev server, then opens the desktop app.
-# Closing the desktop window (or Ctrl+C) stops the API and web server.
-#   --web-only     start only the Vite dev server
-#   --no-desktop   start MongoDB, API and web, but do not open the desktop app
+# Starts the Vite dev server, then opens the desktop app.
+# Closing the desktop window (or Ctrl+C) stops the server.
+#   --web-only   do not open the desktop app
+#   --with-api   also start MongoDB and the API (apps/api), which the apps do not use
 set -euo pipefail
 
 project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$project_root"
 
-web_only=false
+with_api=false
 desktop=true
 for arg in "$@"; do
   case "$arg" in
-    --web-only) web_only=true; desktop=false ;;
-    --no-desktop) desktop=false ;;
+    --web-only) desktop=false ;;
+    --with-api) with_api=true ;;
     *) echo "Unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -36,7 +36,7 @@ wait_for() {  # wait_for <port> <name>
   return 1
 }
 
-if ! $web_only; then
+if $with_api; then
   "$project_root/scripts/start-mongodb.sh"
   pnpm dev:api >"$log_dir/api.log" 2>&1 &
   pids+=($!)
@@ -44,7 +44,7 @@ fi
 pnpm dev:web >"$log_dir/web.log" 2>&1 &
 pids+=($!)
 
-$web_only || wait_for 3001 "API"
+if $with_api; then wait_for 3001 "API"; fi
 wait_for 5173 "Web dev server"
 
 if $desktop; then

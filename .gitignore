@@ -16,6 +16,15 @@ coverage/
 .turbo/
 .cache/
 
+# Kotlin (shared/). Its JavaScript build is in git: only a change of the Kotlin code needs Gradle
+.gradle/
+.kotlin/
+!packages/shared-kt/dist/
+
+# Content pack (pnpm content) and speech engine (made by pnpm install)
+/content-dist/
+packages/speech/vendor/
+
 # Logs
 *.log
 logs/

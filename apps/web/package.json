@@ -1,36 +1,30 @@
 {
   "name": "@lolaspeak/web",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc -b && vite build",
-    "lint": "eslint src --max-warnings=0",
-    "typecheck": "tsc -b --pretty false"
+    "build": "tsc -p . && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@hookform/resolvers": "^5.2.2",
-    "@lolaspeak/api-client": "workspace:*",
-    "@lolaspeak/shared-types": "workspace:*",
-    "@tanstack/react-query": "^5.90.12",
-    "axios": "^1.13.2",
-    "lucide-react": "^0.468.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "react-hook-form": "^7.69.0",
-    "react-router-dom": "^7.11.0",
-    "zod": "^4.2.1",
-    "zustand": "^5.0.9"
+    "@lolaspeak/data": "workspace:*",
+    "@lolaspeak/platform": "workspace:*",
+    "@lolaspeak/speech": "workspace:*",
+    "@lolaspeak/shared-kt": "workspace:*",
+    "lottie-web": "5.13.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.7"
   },
   "devDependencies": {
-    "@types/react": "^19.2.7",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^5.1.2",
-    "autoprefixer": "^10.4.23",
-    "eslint": "^9.39.2",
-    "postcss": "^8.5.6",
-    "tailwindcss": "^3.4.19",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.0"
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.2",
+    "sirv": "3.0.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
   }
 }
